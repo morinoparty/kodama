@@ -21,7 +21,7 @@ const messageOf = (error: unknown): string =>
  */
 export const registerPlayer = createServerFn({ method: "POST" })
     .middleware([staffMiddleware])
-    .inputValidator(registerOneInputSchema)
+    .validator(registerOneInputSchema)
     .handler(async ({ data }): Promise<RegisterResult> => {
         try {
             const result = await putPlayer(data.uuid);
@@ -58,7 +58,7 @@ export const registerPlayer = createServerFn({ method: "POST" })
  */
 export const registerPlayers = createServerFn({ method: "POST" })
     .middleware([staffMiddleware])
-    .inputValidator(registerBatchInputSchema)
+    .validator(registerBatchInputSchema)
     .handler(async ({ data }): Promise<RegisterResult[]> => {
         try {
             const { results } = await postPlayersBatch(data.uuids, data.fetch);
