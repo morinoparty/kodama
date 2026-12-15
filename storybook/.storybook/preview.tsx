@@ -34,10 +34,12 @@ const withColorMode: Decorator = (Story, context) => {
 };
 
 const preview: Preview = {
+    initialGlobals: {
+        colorMode: "light",
+    },
     globalTypes: {
         colorMode: {
             description: "カラーモード",
-            defaultValue: "light",
             toolbar: {
                 title: "Color Mode",
                 icon: "circlehollow",
