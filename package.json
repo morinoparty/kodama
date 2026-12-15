@@ -20,6 +20,6 @@
         "typecheck": "pnpm run cf-typegen && pnpm -r typecheck"
     },
     "devDependencies": {
-        "@biomejs/biome": "^2.5.9"
+        "@biomejs/biome": "^2.6.11"
     }
 }
