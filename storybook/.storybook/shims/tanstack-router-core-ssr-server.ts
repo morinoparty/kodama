@@ -58,4 +58,16 @@ export const normalizeSsrResponse = <T>(response: T): T => response;
 export const replaceSsrResponse = () => {};
 export const stripSsrResponseBody = <T>(response: T): T => response;
 
+// --- サーバー関数のシリアライズ (seroval) 用。Storybook ではサーバー関数を処理しない ---
+export const createRawStreamRPCPlugin = unavailable("createRawStreamRPCPlugin");
+export const defaultSerovalDeserializerPlugins: unknown[] = [];
+
+// --- 1.171 系で増えた SSR 用の export。Storybook からは呼ばれない ---
+export const getSsrStatus = unavailable("getSsrStatus");
+export const makeSsrSerovalPlugin = unavailable("makeSsrSerovalPlugin");
+export const renderSsrHtmlResponse = unavailable("renderSsrHtmlResponse");
+export const transformHtmlStringWithRouter = unavailable(
+    "transformHtmlStringWithRouter",
+);
+
 export default {};
