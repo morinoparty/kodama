@@ -3,10 +3,7 @@
 
 /** `PUT /v1/players/{uuid}` の status */
 export type McApiPutStatus =
-    | "registered"
-    | "updated"
-    | "already_registered"
-    | "pending";
+    "registered" | "updated" | "already_registered" | "pending";
 
 /** `PUT /v1/players/{uuid}` の応答 */
 export interface McApiPutPlayerResponse {
@@ -17,10 +14,7 @@ export interface McApiPutPlayerResponse {
 
 /** `POST /v1/players/batch` の 1 件ごとの status */
 export type McApiBatchStatus =
-    | "registered"
-    | "already_registered"
-    | "pending"
-    | "not_found";
+    "registered" | "already_registered" | "pending" | "not_found";
 
 /** `POST /v1/players/batch` の応答 (送った uuids と同じ順) */
 export interface McApiBatchResponse {
