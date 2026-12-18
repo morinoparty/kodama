@@ -176,8 +176,8 @@ importers:
         specifier: ^5.40.3
         version: 5.40.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@morinoparty/chlorophyll-react':
-        specifier: ^0.5.0
-        version: 0.5.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^1.1.0
+        version: 1.1.0(@pandacss/dev@1.12.0(typescript@6.0.3))(@pandacss/preset-base@2.7.0)(@pandacss/types@2.7.0)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-devtools':
         specifier: 0.10.15
         version: 0.10.15(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(csstype@3.2.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -258,8 +258,8 @@ importers:
         specifier: ^5.40.3
         version: 5.40.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@morinoparty/chlorophyll-react':
-        specifier: ^0.5.0
-        version: 0.5.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^1.1.0
+        version: 1.1.0(@pandacss/dev@1.12.0(typescript@6.0.3))(@pandacss/preset-base@2.7.0)(@pandacss/types@2.7.0)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@tanstack/react-router':
         specifier: 1.171.0
         version: 1.171.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1171,9 +1171,12 @@ packages:
       '@types/react': '>=16'
       react: '>=16'
 
-  '@morinoparty/chlorophyll-react@0.5.0':
-    resolution: {integrity: sha512-mrD45OhDairAEe7hp0ACbmIbI16hbFRv1mi/56mnDzkq7aFaWtWDy2gPSu0OTnHE7QH297Ux/1vSNvtUDo+x1A==}
+  '@morinoparty/chlorophyll-react@1.1.0':
+    resolution: {integrity: sha512-cCzyvVolLIcMb9NZgTv7L9eRp8C0IBZdyXIEYTQf2/ggY1XVZ9Xeb9WDIkNKO1/JhTJehzEqd6I+gv6r3+c22Q==}
     peerDependencies:
+      '@pandacss/dev': ^2.0.0
+      '@pandacss/preset-base': ^2.0.0
+      '@pandacss/types': ^2.0.0
       react: ^18.0.0 || ^19.0.0
       react-dom: ^18.0.0 || ^19.0.0
 
@@ -1641,6 +1644,10 @@ packages:
     resolution: {integrity: sha512-uWfVz4rANFSGTGdJ/Cp0jZ1WIH6zpmsiROW/j8K4Gtq/lt8+2lDo2NqShsryiqxsEa5YBfhbqqpVdnIhyFhIQQ==}
     engines: {node: '>=20'}
 
+  '@pandacss/preset-base@2.7.0':
+    resolution: {integrity: sha512-Zg3X3hWLCMQu7npxTh/6VKkdZNxotfUxkV7kDEjr/3b5q6fMHNS5u/OT2cPPg4WX5d47b/n/EE/i8hujI+G/6A==}
+    engines: {node: '>=22'}
+
   '@pandacss/preset-panda@1.12.0':
     resolution: {integrity: sha512-jhzhAmtGY34b1FlMJGEAh/IkfU4WyTNT2mpJfcBUPBi1rZLHSTcs0aqedRmMdwM4tTT43XFOXMiazbztKME60A==}
     engines: {node: '>=20'}
@@ -1660,6 +1667,10 @@ packages:
   '@pandacss/types@1.12.0':
     resolution: {integrity: sha512-PtlEIOBEV3RzWffeu1zH+/YFmP+fn24M63STGEbgTwjEBMhyo/FfT2sfZGB8oWAbWUBKBp69OMg25E+/rY3klQ==}
     engines: {node: '>=20'}
+
+  '@pandacss/types@2.7.0':
+    resolution: {integrity: sha512-Rgzkfel+4+FXL5YBAf/ko380Hd+Nf51ViJgpRELgn5ahpaI/XZWsVZ8jbwhGhGe4ZMAE4YpLvHYXU962YQ5F8g==}
+    engines: {node: '>=22'}
 
   '@poppinss/colors@4.1.6':
     resolution: {integrity: sha512-H9xkIdFswbS8n1d6vmRd8+c10t2Qe+rZITbbDHHkQixH5+2x1FDGmi/0K+WgWiqQFKPSlIYB7jlH6Kpfn6Fleg==}
@@ -3569,9 +3580,6 @@ packages:
   three@0.156.1:
     resolution: {integrity: sha512-kP7H0FK9d/k6t/XvQ9FO6i+QrePoDcNhwl0I02+wmUJRNSLCUIDMcfObnzQvxb37/0Uc9TDT0T1HgsRRrO6SYQ==}
 
-  three@0.186.1:
-    resolution: {integrity: sha512-blFeqb49wRCSGUGj7gtpfnSGHy2lwDk94RhUmS1c/hTby70kvChbWpkJ4Pm1390LqzzvTmzgXKHPEafJwCb8jA==}
-
   tinyglobby@0.2.17:
     resolution: {integrity: sha512-wXR/dYpcqKmfWpEdZjiKJOwCNFndD0DMnrW/cYjVGttEkBfVgcLFHoNrlj47mjOVic9yyNu65alsgF4NQyTa2g==}
     engines: {node: '>=12.0.0'}
@@ -4549,15 +4557,18 @@ snapshots:
       '@types/react': 19.3.4
       react: 19.3.1
 
-  '@morinoparty/chlorophyll-react@0.5.0(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@morinoparty/chlorophyll-react@1.1.0(@pandacss/dev@1.12.0(typescript@6.0.3))(@pandacss/preset-base@2.7.0)(@pandacss/types@2.7.0)(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
       '@ark-ui/react': 5.40.3(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
-      '@react-three/fiber': 9.8.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.186.1)
+      '@pandacss/dev': 1.12.0(typescript@6.0.3)
+      '@pandacss/preset-base': 2.7.0
+      '@pandacss/types': 2.7.0
+      '@react-three/fiber': 9.8.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.156.1)
       lucide-react: 1.91.0(@types/react@19.3.4)(react@19.3.1)
       react: 19.3.1
       react-dom: 19.3.1(react@19.3.1)
       skinview3d: 3.4.2
-      three: 0.186.1
+      three: 0.156.1
     transitivePeerDependencies:
       - '@types/react'
       - expo
@@ -4967,6 +4978,10 @@ snapshots:
     dependencies:
       '@pandacss/types': 1.12.0
 
+  '@pandacss/preset-base@2.7.0':
+    dependencies:
+      '@pandacss/types': 2.7.0
+
   '@pandacss/preset-panda@1.12.0':
     dependencies:
       '@pandacss/types': 1.12.0
@@ -4993,6 +5008,8 @@ snapshots:
 
   '@pandacss/types@1.12.0': {}
 
+  '@pandacss/types@2.7.0': {}
+
   '@poppinss/colors@4.1.6':
     dependencies:
       kleur: 4.1.5
@@ -5005,7 +5022,7 @@ snapshots:
 
   '@poppinss/exception@1.2.3': {}
 
-  '@react-three/fiber@9.8.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.186.1)':
+  '@react-three/fiber@9.8.2(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(three@0.156.1)':
     dependencies:
       '@babel/runtime': 7.29.7
       '@types/webxr': 0.5.24
@@ -5016,7 +5033,7 @@ snapshots:
       react-use-measure: 2.1.7(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       scheduler: 0.28.0
       suspend-react: 0.1.3(react@19.3.1)
-      three: 0.186.1
+      three: 0.156.1
       use-sync-external-store: 1.6.0(react@19.3.1)
       zustand: 5.0.15(@types/react@19.3.4)(react@19.3.1)(use-sync-external-store@1.6.0(react@19.3.1))
     optionalDependencies:
@@ -7260,8 +7277,6 @@ snapshots:
       strip-ansi: 6.0.1
 
   three@0.156.1: {}
-
-  three@0.186.1: {}
 
   tinyglobby@0.2.17:
     dependencies:
