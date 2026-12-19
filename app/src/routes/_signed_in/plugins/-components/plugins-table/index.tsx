@@ -1,8 +1,8 @@
 import { Badge } from "@morinoparty/chlorophyll-react";
-import { createColumnHelper } from "@tanstack/react-table";
 import { useMemo } from "react";
 import { css } from "styled-system/css";
 import { DataTable, type DataTableFilter } from "@/components/data-table";
+import { createDataTableColumnHelper } from "@/components/data-table/features";
 import type { PluginRow } from "../../-types";
 
 // プラグイン名は一覧の主役なので少し強く見せる
@@ -70,7 +70,7 @@ const unverifiedReasonOf = (plugin: PluginRow): string =>
         ? `更新チェックに失敗したため、MPM が最後に記録した値です (${plugin.checkError ?? "理由不明"})`
         : "更新チェックを取得できなかったため、MPM が最後に記録した値です";
 
-const columnHelper = createColumnHelper<PluginRow>();
+const columnHelper = createDataTableColumnHelper<PluginRow>();
 
 export interface PluginsTableProps {
     readonly data: PluginRow[];

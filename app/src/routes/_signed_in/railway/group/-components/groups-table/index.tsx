@@ -1,9 +1,9 @@
 import { Link, useRouter } from "@tanstack/react-router";
-import { createColumnHelper } from "@tanstack/react-table";
 import { ChevronRightIcon } from "lucide-react";
 import { useMemo } from "react";
 import { css } from "styled-system/css";
 import { DataTable } from "@/components/data-table";
+import { createDataTableColumnHelper } from "@/components/data-table/features";
 import { ColorSwatch } from "../../../-components/color-swatch";
 import { EditableCell } from "../../../-components/editable-cell";
 import type { RailwayGroup } from "../../../-types";
@@ -37,7 +37,7 @@ const detailLinkStyle = css({
     "& :where(svg)": { width: "3.5", height: "3.5", flexShrink: "0" },
 });
 
-const columnHelper = createColumnHelper<RailwayGroup>();
+const columnHelper = createDataTableColumnHelper<RailwayGroup>();
 
 /**
  * AdvanceRailway のグループ一覧テーブル。

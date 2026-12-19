@@ -1,10 +1,10 @@
 import { Badge } from "@morinoparty/chlorophyll-react";
 import { useRouter } from "@tanstack/react-router";
-import { createColumnHelper } from "@tanstack/react-table";
 import { ArrowRightIcon } from "lucide-react";
 import { useMemo } from "react";
 import { css } from "styled-system/css";
 import { DataTable, type DataTableFilter } from "@/components/data-table";
+import { createDataTableColumnHelper } from "@/components/data-table/features";
 import { EditableCell } from "../../../-components/editable-cell";
 import { GroupSelectCell } from "../../../-components/group-select-cell";
 import { formatCheckedAt } from "../../../-functions/format-checked-at";
@@ -56,7 +56,7 @@ const FILTERS: readonly DataTableFilter[] = [
     { columnId: "world", label: "ワールド" },
 ];
 
-const columnHelper = createColumnHelper<RailwayRow>();
+const columnHelper = createDataTableColumnHelper<RailwayRow>();
 
 export interface RailwaysTableProps {
     readonly data: RailwayRow[];
