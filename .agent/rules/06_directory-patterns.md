@@ -76,4 +76,5 @@ kodama/
   main ブランチ保護の必須チェック
 - `deploy.yml` — main への push で、Storybook をビルドしてから app (`kodama`、Storybook を同梱) を
   `cf build` → `cf deploy --dry-run` → `cf deploy` で Cloudflare Workers へ本番デプロイ
-- `preview.yml` — PR ごとに `cf previews deploy` で app の preview を作り、app と `/storybook/` の URL と QR を PR にコメント
+- `preview.yml` — PR ごとに `cf previews deploy` で app の preview を作り、app と `/storybook/` の URL と QR を PR にコメント。
+  Dependabot の PR には secret が渡らないため動かさない
