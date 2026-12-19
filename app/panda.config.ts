@@ -7,6 +7,8 @@ export default defineConfig({
     // Chlorophyll の preset がデザイントークン (色 / 角丸 / textStyle) と
     // 各コンポーネントの recipe をまとめて提供する
     presets: [
+        // Panda 2 は preset-base (ユーティリティ・条件・パターン) を自動では足さない
+        "@pandacss/preset-base",
         "@pandacss/preset-panda",
         createPreset({ brandColor: "mori", grayColor: stone, radius: "md" }),
     ],

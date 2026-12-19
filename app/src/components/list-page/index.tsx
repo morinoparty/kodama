@@ -50,7 +50,7 @@ const errorDetailStyle = css({
     textStyle: "xs",
     color: "fg.subtle",
     fontFamily: "mono",
-    bg: "colorPalette.bg.subtle",
+    bg: "colorPalette.surface",
     p: "3",
     borderRadius: "md",
     whiteSpace: "pre-wrap",

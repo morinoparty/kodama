@@ -3,6 +3,7 @@ packages:
   - storybook
 
 allowBuilds:
+  "@parcel/watcher": false
   esbuild: true
   lightningcss: true
   sharp: true

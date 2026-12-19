@@ -67,7 +67,7 @@ const avatarStyle = css({
     height: "16",
     borderRadius: "lg",
     flexShrink: "0",
-    bg: "colorPalette.bg.subtle",
+    bg: "colorPalette.surface",
 });
 
 const userNameStyle = css({
@@ -89,7 +89,7 @@ const roleStyle = css({
     borderRadius: "full",
     textStyle: "xs",
     fontWeight: "medium",
-    bg: "colorPalette.bg.subtle",
+    bg: "colorPalette.surface",
     color: "colorPalette.fg",
 });
 
