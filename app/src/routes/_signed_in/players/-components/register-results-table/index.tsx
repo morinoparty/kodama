@@ -1,7 +1,7 @@
 import { Badge } from "@morinoparty/chlorophyll-react";
-import { createColumnHelper } from "@tanstack/react-table";
 import { css } from "styled-system/css";
 import { DataTable } from "@/components/data-table";
+import { createDataTableColumnHelper } from "@/components/data-table/features";
 import { STATUS_LABELS } from "../../-functions/status-label";
 import type { RegisterResult, RegisterStatus } from "../../-types";
 
@@ -30,7 +30,7 @@ const detailStyle = css({
 const isRegisterStatus = (value: string): value is RegisterStatus =>
     Object.hasOwn(STATUS_LABELS, value);
 
-const columnHelper = createColumnHelper<RegisterResultRow>();
+const columnHelper = createDataTableColumnHelper<RegisterResultRow>();
 
 const columns = [
     columnHelper.accessor("index", {

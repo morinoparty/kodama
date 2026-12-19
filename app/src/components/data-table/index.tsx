@@ -1,20 +1,21 @@
 import { Table } from "@morinoparty/chlorophyll-react";
 import {
     type ColumnFiltersState,
-    flexRender,
-    getCoreRowModel,
-    getFilteredRowModel,
-    getSortedRowModel,
+    type ReactTable,
     type RowData,
     type SortingState,
-    type TableOptions,
-    type Table as TanStackTable,
-    useReactTable,
+    type TableFeatures,
+    useTable,
 } from "@tanstack/react-table";
 import { ArrowDownIcon, ArrowUpIcon, ChevronsUpDownIcon } from "lucide-react";
 import { type ReactNode, useMemo, useState } from "react";
 import { css } from "styled-system/css";
 import { Select } from "../select";
+import {
+    type DataTableColumns,
+    type DataTableFeatures,
+    dataTableFeatures,
+} from "./features";
 
 // 表の見た目は Chlorophyll の Table が持っている。ここではその上に
 // TanStack Table の状態管理 (並べ替え・絞り込み) を載せている
@@ -57,7 +58,11 @@ const sortIconIdleStyle = css({ color: "fg.subtle", opacity: "0.6" });
 
 // 列ごとの見た目の指定。列定義の `meta` に書くと、その列の th に反映される
 declare module "@tanstack/react-table" {
-    interface ColumnMeta<TData extends RowData, TValue> {
+    interface ColumnMeta<
+        TFeatures extends TableFeatures,
+        TData extends RowData,
+        TValue,
+    > {
         /**
          * 列の幅。CSS の値をそのまま渡す。
          * `"1%"` にすると、その列は中身の幅まで縮む (セルは nowrap のため)
@@ -147,15 +152,11 @@ export interface DataTableFilter {
 
 // --- TanStack Table と組み合わせた表 ------------------------------------
 
-// TanStack Table の列定義は列ごとに値の型が違うため、配列としては
-// ライブラリ側の型 (`ColumnDef<TData, any>[]`) をそのまま借りる
-type ColumnDefs<TData> = TableOptions<TData>["columns"];
-
-export interface DataTableProps<TData> {
+export interface DataTableProps<TData extends RowData> {
     /** 表示する行。loader から受け取った配列をそのまま渡す */
     readonly data: TData[];
-    /** `createColumnHelper<TData>()` で組み立てた列定義 */
-    readonly columns: ColumnDefs<TData>;
+    /** `createDataTableColumnHelper<TData>()` で組み立てた列定義 */
+    readonly columns: DataTableColumns<TData>;
     /** 行が 1 件もないときの文言 */
     readonly emptyMessage?: ReactNode;
     /** 表の下に添える説明 */
@@ -170,7 +171,7 @@ export interface DataTableProps<TData> {
  *
  * 列の並べ替えは既定で有効。無効にしたい列は列定義で `enableSorting: false` を指定する。
  */
-export function DataTable<TData>({
+export function DataTable<TData extends RowData>({
     data,
     columns,
     emptyMessage,
@@ -180,7 +181,8 @@ export function DataTable<TData>({
     const [sorting, setSorting] = useState<SortingState>([]);
     const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
 
-    const table = useReactTable({
+    const table = useTable({
+        features: dataTableFeatures,
         data,
         columns,
         state: { sorting, columnFilters },
@@ -189,9 +191,6 @@ export function DataTable<TData>({
         // Select の絞り込みは完全一致で行う。列側で filterFn を指定していれば
         // そちらが優先される
         defaultColumn: { filterFn: equalsSelected },
-        getCoreRowModel: getCoreRowModel(),
-        getSortedRowModel: getSortedRowModel(),
-        getFilteredRowModel: getFilteredRowModel(),
     });
 
     const rows = table.getRowModel().rows;
@@ -226,9 +225,8 @@ export function DataTable<TData>({
                                     return <Table.Head key={header.id} />;
                                 }
 
-                                const label = flexRender(
-                                    header.column.columnDef.header,
-                                    header.getContext(),
+                                const label = (
+                                    <table.FlexRender header={header} />
                                 );
                                 const sortDirection =
                                     header.column.getIsSorted();
@@ -266,15 +264,12 @@ export function DataTable<TData>({
                     {rows.length > 0 ? (
                         rows.map((row) => (
                             <Table.Row key={row.id}>
-                                {row.getVisibleCells().map((cell) => (
+                                {row.getAllCells().map((cell) => (
                                     <Table.Cell
                                         key={cell.id}
                                         className={cellStyle}
                                     >
-                                        {flexRender(
-                                            cell.column.columnDef.cell,
-                                            cell.getContext(),
-                                        )}
+                                        <table.FlexRender cell={cell} />
                                     </Table.Cell>
                                 ))}
                             </Table.Row>
@@ -299,12 +294,12 @@ export function DataTable<TData>({
  * 選択肢は絞り込み前の全行から作るので、他の絞り込みを変えても
  * 選べる値が消えない。
  */
-function FilterSelect<TData>({
+function FilterSelect<TData extends RowData>({
     filter,
     table,
 }: {
     filter: DataTableFilter;
-    table: TanStackTable<TData>;
+    table: ReactTable<DataTableFeatures, TData>;
 }) {
     const { columnId, label, formatValue, groupValue, sortValues } = filter;
     const column = table.getColumn(columnId);

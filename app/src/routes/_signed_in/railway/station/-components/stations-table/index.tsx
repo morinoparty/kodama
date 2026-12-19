@@ -1,9 +1,9 @@
 import { Badge } from "@morinoparty/chlorophyll-react";
 import { useRouter } from "@tanstack/react-router";
-import { createColumnHelper } from "@tanstack/react-table";
 import { useMemo } from "react";
 import { css } from "styled-system/css";
 import { DataTable, type DataTableFilter } from "@/components/data-table";
+import { createDataTableColumnHelper } from "@/components/data-table/features";
 import { CodeChip } from "../../../-components/code-chip";
 import { ColorSwatch } from "../../../-components/color-swatch";
 import { EditableCell } from "../../../-components/editable-cell";
@@ -35,7 +35,7 @@ const FILTERS: readonly DataTableFilter[] = [
     { columnId: "world", label: "ワールド" },
 ];
 
-const columnHelper = createColumnHelper<StationItem>();
+const columnHelper = createDataTableColumnHelper<StationItem>();
 
 export interface StationsTableProps {
     readonly data: StationItem[];

@@ -1,7 +1,7 @@
 import { Badge } from "@morinoparty/chlorophyll-react";
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { createColumnHelper } from "@tanstack/react-table";
 import { DataTable, type DataTableProps } from "@/components/data-table";
+import { createDataTableColumnHelper } from "@/components/data-table/features";
 
 // DataTable はジェネリックなので、Storybook の型推論では TData が unknown になる。
 // ここで扱うデータの型を明示して meta / Story を組み立てる
@@ -41,7 +41,7 @@ const SAMPLE_DATA: SampleData[] = [
     { id: "3", name: "Charlie", status: "active", role: "Moderator" },
 ];
 
-const columnHelper = createColumnHelper<SampleData>();
+const columnHelper = createDataTableColumnHelper<SampleData>();
 
 const columns = [
     columnHelper.accessor("id", {
