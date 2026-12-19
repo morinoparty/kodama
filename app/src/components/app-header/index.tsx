@@ -17,7 +17,7 @@ const headerStyle = css({
     height: "14",
     px: { base: "3", sm: "4" },
     // サイドバーと同じクロームの面
-    bg: "colorPalette.bg.subtle",
+    bg: "colorPalette.surface",
     borderBlockEndWidth: "1px",
     borderBlockEndStyle: "solid",
     borderColor: "border.subtle",

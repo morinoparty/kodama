@@ -94,7 +94,7 @@ const brandStyle = css({
     borderRadius: "lg",
     textDecoration: "none",
     color: "fg",
-    _hover: { bg: "colorPalette.surface" },
+    _hover: { bg: "colorPalette.surface.muted" },
     // outline: "none" だと outline-style が none のまま残り、
     // ringWidth を足してもフォーカスリングが描かれない
     _focusVisible: {
@@ -180,7 +180,7 @@ const navLinkStyle = css({
     transitionDuration: "fast",
     transitionTimingFunction: "easeInOut",
     _hover: {
-        bg: "colorPalette.surface",
+        bg: "colorPalette.surface.muted",
         color: "colorPalette.fg",
     },
     // outline: "none" だと outline-style が none のまま残り、
@@ -243,7 +243,7 @@ const asideStyle = css({
     width: "64",
     flexShrink: "0",
     // 地色より一段淡いブランド色。ページ本体と見分けがつくようにする
-    bg: "colorPalette.bg.subtle",
+    bg: "colorPalette.surface",
     borderInlineEndWidth: "1px",
     borderInlineEndStyle: "solid",
     borderColor: "border.subtle",
