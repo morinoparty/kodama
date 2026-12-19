@@ -85,7 +85,7 @@ DB を持たない構成で、セッションと MineAuth のトークンは暗�
   Storybook は別の Worker を持たず、`pnpm run build:storybook` の成果物 (`storybook/storybook-static`) を
   app の Vite ビルドが client アセットの `/storybook/` にコピーし、Worker `kodama` の静的アセットとして配信します
   (認証の外にあり、公開です)。`cf build` / `cf previews deploy` の前に Storybook をビルドしておく必要があります。
-- PR を作ると `preview.yml` が `cf previews deploy` で preview を作り、URL と QR コードを PR にコメントします。
+- PR を作ると `preview.yml` が `cf previews deploy` で preview を作り、URL と QR コードを PR にコメントします。ただし Dependabot の PR には secret が渡らないため、preview は作りません。
   preview は本番の secret を引き継がず、`cf previews deploy` には `--secrets-file` もありません。
   初回だけ人が Cloudflare ダッシュボードで Worker `kodama` → Settings → Variables and secrets の
   **Previews Base** に `AUTH_SECRET` / `MINEAUTH_SERVICE_TOKEN` / `MC_API_ASSIGN_TOKEN` を登録してください

@@ -28,6 +28,9 @@ env:
 jobs:
   deploy-preview:
     name: Deploy Preview
+    # Dependabot の PR には Actions の secret が渡らず cf previews deploy が必ず失敗するため、preview を作らない
+    # (ビルドできるかどうかは Check ワークフローで確かめている)
+    if: ${{ github.actor != 'dependabot[bot]' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -112,7 +115,8 @@ jobs:
   comment:
     name: Comment Preview URL
     needs: deploy-preview
-    if: always()
+    # preview を作らない Dependabot の PR では、コメントも投稿しない
+    if: ${{ always() && github.actor != 'dependabot[bot]' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
