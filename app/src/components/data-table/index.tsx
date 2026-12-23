@@ -35,7 +35,16 @@ const countStyle = css({
     color: "fg.muted",
 });
 
-const cellStyle = css({ whiteSpace: "nowrap" });
+const cellStyle = css({
+    whiteSpace: "nowrap",
+    // 狭い画面では先頭の列を折り返し、横に続きがあることを次の列で見せる
+    _first: {
+        whiteSpace: { base: "normal", md: "nowrap" },
+        wordBreak: "keep-all",
+        overflowWrap: "break-word",
+        maxWidth: { base: "55vw", md: "none" },
+    },
+});
 
 const sortStyle = css({
     display: "inline-flex",
