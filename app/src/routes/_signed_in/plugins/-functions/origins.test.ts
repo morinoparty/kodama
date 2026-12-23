@@ -21,11 +21,12 @@ const managed = (name: string, id = `org/${name}`) => ({
 const resolve = (roots: string[], indexes: Record<string, RepositoryIndex>) =>
     resolveOrigins(roots, async (url) => indexes[url] ?? null);
 
-test("channels use a colon and linked repositories a slash", async () => {
+test("the name in the index is shown, or its host without one", async () => {
     const origins = await resolve([MPM, UTILS], {
         [MPM]: { children: [{ index: GRID }] },
-        [GRID]: { plugins: plugins("Vault") },
+        [GRID]: { name: "mpm:grid", plugins: plugins("Vault") },
         [UTILS]: {
+            name: "moripa:utils",
             plugins: plugins("Utils"),
             children: [{ index: FISHING }],
         },
@@ -36,14 +37,18 @@ test("channels use a colon and linked repositories a slash", async () => {
         },
     });
     assert.equal(originOf(origins, managed("Vault")), "mpm:grid");
-    assert.equal(originOf(origins, managed("Utils")), "utils");
-    assert.equal(originOf(origins, managed("Fishing")), "utils/fishing");
+    assert.equal(originOf(origins, managed("Utils")), "moripa:utils");
+    assert.equal(originOf(origins, managed("Fishing")), "fishing.example.com");
 });
 
 test("the first source and the shallower index win", async () => {
     const origins = await resolve([MPM, UTILS], {
-        [MPM]: { plugins: plugins("A"), children: [{ index: GRID }] },
-        [GRID]: { plugins: plugins("A", "B") },
+        [MPM]: {
+            name: "mpm",
+            plugins: plugins("A"),
+            children: [{ index: GRID }],
+        },
+        [GRID]: { name: "mpm:grid", plugins: plugins("A", "B") },
         [UTILS]: { plugins: plugins("B") },
     });
     assert.equal(originOf(origins, managed("A")), "mpm");

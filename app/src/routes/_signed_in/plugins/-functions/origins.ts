@@ -1,5 +1,7 @@
 /** MPM のリポジトリが配る index.json のうち、ここで使う部分 */
 export interface RepositoryIndex {
+    /** `mpm:grid` や `moripa:utils` のような、リポジトリの名前 */
+    readonly name?: string;
     readonly plugins?: Readonly<
         Record<
             string,
@@ -15,7 +17,6 @@ export interface RepositoryIndex {
 }
 
 interface Origin {
-    /** `mpm:grid` や `utils/fishing` のような、たどった経路 */
     readonly label: string;
     readonly repositories: readonly string[];
 }
@@ -29,19 +30,11 @@ const repositoryKey = (repository: {
     readonly id: string;
 }) => `${repository.type}:${repository.id}`.toLowerCase();
 
-/** 同じホストのチャンネルは `:`、別のホストへのリンクは `/` でつなぐ */
-const labelOf = (url: string, parent?: { url: string; label: string }) => {
-    const { host, pathname } = new URL(url);
-    const channel = pathname.match(/\/channel\/([^/]+)\//)?.[1];
-    const site = host.split(".")[0];
-    const own = channel ? `${site}:${channel}` : site;
-    if (!parent) return own;
-    return new URL(parent.url).host === host
-        ? channel
-            ? `${parent.label}:${channel}`
-            : parent.label
-        : `${parent.label}/${own}`;
-};
+/** 名前を書いていないリポジトリは、ホスト名で見分ける */
+const labelOf = (url: string, index: RepositoryIndex | null) =>
+    typeof index?.name === "string" && index.name
+        ? index.name
+        : new URL(url).host;
 
 /**
  * どのリポジトリの定義が使われるかを、MPM と同じ順でたどって求める。
@@ -57,10 +50,10 @@ export const resolveOrigins = async (
         roots.map(async (root) => {
             const found = new Map<string, Origin>();
             const seen = new Set([root]);
-            let level = [{ url: root, label: labelOf(root) }];
+            let level = [root];
             for (let depth = 0; level.length > 0; depth++) {
                 const indexes = await Promise.all(
-                    level.map(({ url }) => load(url)),
+                    level.map((url) => load(url)),
                 );
                 const next: typeof level = [];
                 for (const [i, node] of level.entries()) {
@@ -69,7 +62,7 @@ export const resolveOrigins = async (
                     )) {
                         if (found.has(name)) continue;
                         found.set(name, {
-                            label: node.label,
+                            label: labelOf(node, indexes[i]),
                             repositories: (plugin.repositories ?? []).map(
                                 repositoryKey,
                             ),
@@ -86,7 +79,7 @@ export const resolveOrigins = async (
                             continue;
                         }
                         seen.add(url);
-                        next.push({ url, label: labelOf(url, node) });
+                        next.push(url);
                     }
                 }
                 level = next;
