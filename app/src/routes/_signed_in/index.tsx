@@ -92,6 +92,7 @@ function HomePage() {
         <>
             <div className={heroStyle}>
                 <img src={heroSky} alt="" />
+                <title>Kodama - もりのパーティ サーバー管理</title>
                 <h1>みんなの住む森を、支える。</h1>
             </div>
             <div className={bodyStyle}>
