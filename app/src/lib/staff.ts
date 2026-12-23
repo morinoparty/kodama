@@ -26,17 +26,20 @@ async function fetchViewer(): Promise<Viewer | null> {
         return null;
     }
 
-    // access token が切れていれば refresh token で自動更新される
-    const { accessToken } = await auth.api.getAccessToken({
-        body: { useAccountCookie: true },
-        headers,
-    });
+    // access token が切れていれば refresh token で自動更新される。
+    // セッションの Cookie は refresh token より長く残るので、更新できなければログインし直してもらう
+    const token = await auth.api
+        .getAccessToken({ body: { useAccountCookie: true }, headers })
+        .catch(() => null);
+    if (!token) return null;
+
     const response = await fetch(`${env.MAIN_SERVER_URL}/oauth2/userinfo`, {
-        headers: { Authorization: `Bearer ${accessToken}` },
+        headers: { Authorization: `Bearer ${token.accessToken}` },
     });
+    if (response.status === 401) return null;
     if (!response.ok) {
         throw new Error(
-            `MineAuth からユーザー情報を取得できませんでした (${response.status})。ログインし直してください。`,
+            `MineAuth からユーザー情報を取得できませんでした (${response.status})`,
         );
     }
 
