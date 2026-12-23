@@ -20,6 +20,10 @@ export interface ConfirmButtonProps {
     readonly success: string;
     readonly danger?: boolean;
     readonly disabled?: boolean;
+    /** 確認の中で選んでもらう入力欄。開いている間だけ置かれる */
+    readonly children?: ReactNode;
+    /** 入力が足りず、まだ実行できない */
+    readonly incomplete?: boolean;
     readonly size?: ButtonProps["size"];
 }
 
@@ -33,6 +37,8 @@ export function ConfirmButton({
     success,
     danger,
     disabled,
+    children,
+    incomplete,
     size = "sm",
 }: ConfirmButtonProps) {
     const [open, setOpen] = useState(false);
@@ -71,6 +77,7 @@ export function ConfirmButton({
                                 {description}
                             </Dialog.Description>
                         </Dialog.Header>
+                        {open ? children : null}
                         <Dialog.Footer>
                             <Dialog.CloseTrigger asChild>
                                 <Button
@@ -86,6 +93,7 @@ export function ConfirmButton({
                                 className={palette}
                                 // disabled にするとフォーカスが外れ、失敗したあとキーボードでやり直せない
                                 aria-disabled={pending}
+                                disabled={incomplete}
                                 onClick={async () => {
                                     if (pending) return;
                                     if (await run(action, success)) {

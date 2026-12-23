@@ -45,7 +45,7 @@ const serverTitleStyle = css({
     fontWeight: "bold",
 });
 
-const countStyle = css({ fontFamily: "en", fontSize: "3xl", lineHeight: "1" });
+const countStyle = css({ fontSize: "3xl", lineHeight: "1" });
 
 function HomePage() {
     const servers = Route.useLoaderData();

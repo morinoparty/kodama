@@ -1,9 +1,18 @@
+import type { Repository } from "./origins";
+
 export interface Installed {
     readonly name: string;
     readonly version: string;
     readonly description?: string | null;
     /** false なら読み込まれているだけで、jar はもう無い */
     readonly hasJar?: boolean;
+    readonly available?: Available;
+}
+
+/** 管理外のプラグインと同じ名前で、MPM のリポジトリに載っている定義 */
+export interface Available {
+    readonly name: string;
+    readonly origin?: Repository;
 }
 
 export interface Managed {
@@ -12,6 +21,11 @@ export interface Managed {
     readonly latestVersion?: string | null;
     readonly isLocked: boolean;
     readonly description?: string | null;
+    readonly repository?: {
+        readonly type: string;
+        readonly id: string;
+    } | null;
+    readonly origin?: Repository;
     readonly hasJar?: boolean;
     /** MPM の記録と違う、手で置かれた jar のファイル名 */
     readonly strayJar?: string;
@@ -28,6 +42,8 @@ export interface UpdateCheck {
         readonly targetVersion: string;
         readonly needsUpdate: boolean;
         readonly hasNewerUpstream: boolean;
+        /** mpm.json の指定。返さない古い MPM がある */
+        readonly versionRequirement?: string | null;
     }[];
     readonly errors: readonly {
         readonly name: string;
@@ -50,8 +66,13 @@ export type Status =
 export interface PluginRow {
     readonly name: string;
     readonly status: Status;
+    readonly managed: boolean;
+    /** `latest`、`sync:名前`、`tag:beta`、固定したバージョンなど。分からなければ undefined */
+    readonly requirement?: string;
+    readonly available?: Available;
     readonly isLocked: boolean;
     readonly strayJar?: string;
+    readonly origin?: Repository;
     /** jar が無ければ null */
     readonly current: string | null;
     readonly latest?: string | null;
@@ -90,8 +111,11 @@ const managedRow = (
     return {
         name: plugin.name,
         status: status(),
+        managed: true,
+        requirement: check?.versionRequirement ?? undefined,
         isLocked: plugin.isLocked,
         strayJar: plugin.strayJar,
+        origin: plugin.origin,
         // jar が名乗る値は表記が違い (`1.7.3-b131` など) 最新と見比べられないので、MPM の記録を出す
         // 手で置かれた jar のときだけは、記録のほうが間違っている
         current: plugin.strayJar
@@ -125,6 +149,8 @@ export const mergePlugins = (
             : {
                   name: jar.name,
                   status: jar.hasJar === false ? "再起動待ち" : "管理外",
+                  managed: false,
+                  available: jar.available,
                   isLocked: false,
                   current: jar.version,
                   description: jar.description,

@@ -51,7 +51,6 @@ const skyStyle = css({
 const logoStyle = css({ width: "16", height: "16" });
 
 const titleStyle = css({
-    fontFamily: "en",
     fontSize: { base: "7xl", md: "9xl" },
     fontWeight: "bold",
     lineHeight: "1",

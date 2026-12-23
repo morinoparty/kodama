@@ -1,38 +1,5 @@
 @layer reset, base, tokens, recipes, utilities;
 
-@font-face {
-    font-family: "GLF Fonem";
-    src: url("../assets/fonts/GLF-Fonem-Bold.woff2") format("woff2");
-    font-weight: 700;
-    font-display: swap;
-}
-/* 混植用。英数字だけ Fonem、和文は源柔ゴシックで組む。
-   size-adjust と *-override は morino.party と同じ値で、源柔だけのときと行の高さを揃える */
-@font-face {
-    font-family: "GLF Fonem Mixed";
-    src: url("../assets/fonts/GLF-Fonem-Medium.woff2") format("woff2");
-    font-weight: 500;
-    font-display: swap;
-    unicode-range:
-        U+0020, U+0022-007E, U+00A5, U+00C0-00D6, U+00D8-00F6, U+00F8-00FF;
-    size-adjust: 98%;
-    ascent-override: 109.71%;
-    descent-override: 32.68%;
-    line-gap-override: 9.16%;
-}
-@font-face {
-    font-family: "GLF Fonem Mixed";
-    src: url("../assets/fonts/GLF-Fonem-Bold.woff2") format("woff2");
-    font-weight: 700;
-    font-display: swap;
-    unicode-range:
-        U+0020, U+0022-007E, U+00A5, U+00C0-00D6, U+00D8-00F6, U+00F8-00FF;
-    size-adjust: 98%;
-    ascent-override: 109.71%;
-    descent-override: 32.68%;
-    line-gap-override: 9.16%;
-}
-
 @layer base {
     body {
         font-weight: 500;

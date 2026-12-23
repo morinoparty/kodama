@@ -1,15 +1,11 @@
-import {
-    createListCollection,
-    Portal,
-    Select,
-    Timeline,
-} from "@morinoparty/chlorophyll-react";
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { Timeline } from "@morinoparty/chlorophyll-react";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
-import { type ReactNode, useState } from "react";
+import type { ReactNode } from "react";
 import { css } from "styled-system/css";
 import { z } from "zod";
 import { ConfirmButton } from "@/components/confirm-button";
+import { ExternalLink } from "@/components/external-link";
 import { Section } from "@/components/page";
 import { LoadedView, Note, Panel } from "@/components/panel";
 import { callApi } from "@/lib/api";
@@ -21,11 +17,15 @@ import { staffMiddleware } from "@/lib/staff";
 import { checkUpdates, runPluginAction } from "../../-api/actions";
 import { fetchLists, orNull } from "../../-api/lists";
 import { AddForm } from "../../-components/add-form";
+import { OriginLink } from "../../-components/origin-link";
 import { PluginLinks } from "../../-components/plugin-link";
 import { ServerPage } from "../../-components/server-page";
 import { StatusBadge } from "../../-components/status-badge";
 import { useSlow } from "../../-components/use-slow";
+import { VersionButton } from "../../-components/version-button";
 import { mergePlugins, type PluginRow } from "../../-functions/merge";
+import { projectUrl } from "../../-functions/origins";
+import { managementOf } from "../../-functions/versions";
 
 /** 配布元に載っている情報 */
 interface Detail {
@@ -47,10 +47,6 @@ interface Metadata {
         readonly installedAt: string;
         readonly action: string;
     }[];
-}
-
-interface Version {
-    readonly raw: string;
 }
 
 interface Dependencies {
@@ -79,20 +75,18 @@ const getPlugin = createServerFn()
         const isThis = (plugin: { readonly name: string }) =>
             plugin.name.toLowerCase() === name.toLowerCase();
 
-        const [lists, detail, metadata, versions, dependencies] =
-            await Promise.all([
-                settle(
-                    fetchLists(server).then(({ installed, managed }) => ({
-                        installed: installed.filter(isThis),
-                        managed: managed.filter(isThis),
-                    })),
-                ),
-                get<Detail>("", "配布元の情報の取得"),
-                get<Metadata>("/metadata", "MPM の記録の取得"),
-                get<Version[]>("/versions", "バージョン一覧の取得"),
-                get<Dependencies>("/deps", "依存関係の取得"),
-            ]);
-        return { lists, detail, metadata, versions, dependencies };
+        const [lists, detail, metadata, dependencies] = await Promise.all([
+            settle(
+                fetchLists(server).then(({ installed, managed }) => ({
+                    installed: installed.filter(isThis),
+                    managed: managed.filter(isThis),
+                })),
+            ),
+            get<Detail>("", "配布元の情報の取得"),
+            get<Metadata>("/metadata", "MPM の記録の取得"),
+            get<Dependencies>("/deps", "依存関係の取得"),
+        ]);
+        return { lists, detail, metadata, dependencies };
     });
 
 export const Route = createFileRoute(
@@ -109,7 +103,13 @@ const factsStyle = css({
     rowGap: "5",
     "& dt": { textStyle: "sm", color: "fg.muted" },
     "& dd": { mt: "1", fontWeight: "bold" },
-    "& a": { textDecoration: "underline", textUnderlineOffset: "4px" },
+});
+
+const connectStyle = css({
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: "4",
 });
 
 const ACTION_LABELS: Readonly<Record<string, string>> = {
@@ -133,7 +133,7 @@ function Plugin({
     readonly name: string;
 }) {
     const data = Route.useLoaderData();
-    const { lists, detail, metadata, versions, dependencies } = data;
+    const { lists, detail, metadata, dependencies } = data;
     const check = useSlow(() => checkUpdates({ data: server }), data);
 
     const jar = lists.ok ? lists.data.installed[0] : undefined;
@@ -144,21 +144,42 @@ function Plugin({
               check?.ok ? check.data : undefined,
           )[0]
         : undefined;
-    const managed = row && row.status !== "管理外" ? row : undefined;
+    const managed = row?.managed ? row : undefined;
     const project = detail.ok ? detail.data : null;
     const record = metadata.ok ? metadata.data : null;
+    // 公開の index を読めなくても、MPM が定義を知っていればつなげる
+    const connectable =
+        row && !row.managed && (row.available || project)
+            ? { ...row, available: row.available ?? { name: row.name } }
+            : undefined;
+    const origin = row?.origin ?? row?.available?.origin;
     const website = project?.homepage ?? jar?.website;
     const dependents = dependencies.ok
         ? dependencies.data?.reverseDependencies
         : undefined;
 
     const facts: readonly (readonly [string, ReactNode])[] = [
+        ["管理", row ? managementOf(row) : null],
         ["いまのバージョン", row?.current],
         ["更新後のバージョン", row?.target],
         ["最新のバージョン", project?.latestVersion ?? row?.latest],
         ["ファイル", jar?.file?.name ?? record?.download.fileName],
         ["作者", jar?.authors?.join("、")],
-        ["配布元", project ? `${project.source} ${project.slug}` : null],
+        [
+            "リポジトリ",
+            origin ? <OriginLink key="origin" origin={origin} /> : null,
+        ],
+        [
+            "配布元",
+            project ? (
+                <ExternalLink
+                    key="source"
+                    href={projectUrl(project.source, project.slug)}
+                >
+                    {project.source} {project.slug}
+                </ExternalLink>
+            ) : null,
+        ],
         ["ライセンス", project?.license],
         [
             "ダウンロード数",
@@ -173,14 +194,9 @@ function Plugin({
         [
             "Web サイト",
             website ? (
-                <a
-                    key="website"
-                    href={website}
-                    target="_blank"
-                    rel="noreferrer"
-                >
+                <ExternalLink key="website" href={website}>
                     開く
-                </a>
+                </ExternalLink>
             ) : null,
         ],
     ];
@@ -236,8 +252,20 @@ function Plugin({
                         MPM の記録と違う jar（{row.strayJar}
                         ）が置かれています。このまま入れ直すと jar が 2
                         つになるので、更新・再インストール・切り替えはできません。MPM
-                        で入れ直すときは、先に「jar」からこの jar
-                        を削除してください。
+                        で入れ直すときは、先に
+                        <Link
+                            to="/plugins/$server/jars"
+                            params={{ server }}
+                            search={{ q: row.strayJar }}
+                            className={css({
+                                fontWeight: "bold",
+                                textDecoration: "underline",
+                                textUnderlineOffset: "4px",
+                            })}
+                        >
+                            jar のページでこの jar を削除
+                        </Link>
+                        してください。
                     </Note>
                 ) : null}
                 {managed && !check ? (
@@ -252,34 +280,29 @@ function Plugin({
 
             {lists.ok && !managed ? (
                 <Section title="MPM で管理する">
-                    {detail.ok && !detail.data ? (
+                    {connectable ? (
+                        <div className={connectStyle}>
+                            <VersionButton
+                                server={server}
+                                row={connectable}
+                                size="md"
+                            />
+                            <Note>
+                                MPM の jar
+                                に入れ替えて、これからの更新をここでできるようにします
+                            </Note>
+                        </div>
+                    ) : detail.ok && !detail.data ? (
                         <Note>
                             MPM のリポジトリに登録がないので、追加できません
                         </Note>
+                    ) : row ? (
+                        <Note>
+                            MPM のリポジトリに登録があるか確認できませんでした
+                        </Note>
                     ) : (
-                        <AddForm server={server} name={row?.name ?? name} />
+                        <AddForm server={server} name={name} />
                     )}
-                </Section>
-            ) : null}
-
-            {managed ? (
-                <Section title="バージョンを切り替える">
-                    <LoadedView result={versions}>
-                        {(list) =>
-                            list && list.length > 0 ? (
-                                <VersionSwitch
-                                    server={server}
-                                    plugin={managed}
-                                    // 同じバージョン名が何度も返る配布元がある
-                                    versions={[
-                                        ...new Set(list.map(({ raw }) => raw)),
-                                    ]}
-                                />
-                            ) : (
-                                <Note>選べるバージョンがありません</Note>
-                            )
-                        }
-                    </LoadedView>
                 </Section>
             ) : null}
 
@@ -335,7 +358,7 @@ const RESTART = "反映されるのは、サーバーの再起動後です。";
 
 function Actions({
     server,
-    plugin: { name, status, target, isLocked, strayJar },
+    plugin,
     dependents,
 }: {
     readonly server: ServerName;
@@ -343,28 +366,18 @@ function Actions({
     /** undefined は調べられなかったことを表す */
     readonly dependents: readonly string[] | undefined;
 }) {
+    const { name, status, isLocked, strayJar } = plugin;
     const router = useRouter();
-    const run =
-        (action: "update" | "lock" | "unlock" | "install" | "uninstall") =>
-        () =>
-            // 連動する更新は一部だけ失敗することがあるので、失敗しても読み直す
-            runPluginAction({ data: { server, name, action } }).finally(() =>
-                router.invalidate(),
-            );
+    const run = (action: "lock" | "unlock" | "install" | "uninstall") => () =>
+        runPluginAction({ data: { server, name, action } }).finally(() =>
+            router.invalidate(),
+        );
     const where = `${SERVER_LABELS[server]}の ${name}`;
     const install = status === "未導入" ? "インストール" : "再インストール";
 
     return (
         <>
-            <ConfirmButton
-                label="更新"
-                size="md"
-                disabled={!target || status !== "更新あり"}
-                title={`${name} を更新しますか？`}
-                description={`${where} を ${target} にします。このプラグインにバージョンを合わせているものも一緒に更新されます。${RESTART}`}
-                success={`${name} を更新しました`}
-                action={run("update")}
-            />
+            <VersionButton server={server} row={plugin} size="md" />
             {isLocked ? (
                 <ConfirmButton
                     label="ロックを外す"
@@ -409,84 +422,6 @@ function Actions({
                 action={run("uninstall")}
             />
         </>
-    );
-}
-
-function VersionSwitch({
-    server,
-    plugin: { name, current, strayJar },
-    versions,
-}: {
-    readonly server: ServerName;
-    readonly plugin: PluginRow;
-    readonly versions: readonly string[];
-}) {
-    const router = useRouter();
-    const [version, setVersion] = useState<string>();
-    const collection = createListCollection({
-        items: versions.map((value) => ({
-            value,
-            label: value === current ? `${value}（いまのバージョン）` : value,
-        })),
-    });
-
-    return (
-        <div
-            className={css({
-                display: "flex",
-                flexWrap: "wrap",
-                alignItems: "flex-end",
-                gap: "4",
-            })}
-        >
-            <Select.Root
-                collection={collection}
-                value={version ? [version] : []}
-                onValueChange={(details) => setVersion(details.value[0])}
-                className={css({ width: "full", maxWidth: "sm" })}
-            >
-                <Select.Label>切り替え先</Select.Label>
-                <Select.Control>
-                    <Select.Trigger>
-                        <Select.ValueText placeholder="バージョンを選ぶ" />
-                        <Select.Indicator />
-                    </Select.Trigger>
-                </Select.Control>
-                <Portal>
-                    <Select.Positioner>
-                        <Select.Content>
-                            {collection.items.map((item) => (
-                                <Select.Item key={item.value} item={item}>
-                                    <Select.ItemText>
-                                        {item.label}
-                                    </Select.ItemText>
-                                    <Select.ItemIndicator />
-                                </Select.Item>
-                            ))}
-                        </Select.Content>
-                    </Select.Positioner>
-                </Portal>
-                <Select.HiddenSelect />
-            </Select.Root>
-            <ConfirmButton
-                label="切り替える"
-                size="md"
-                disabled={!version || version === current || Boolean(strayJar)}
-                title={`${name} を ${version} にしますか？`}
-                description={`${SERVER_LABELS[server]}の ${name} を ${current ?? "未導入"} から ${version} に入れ替え、このバージョンに固定します。以後は「更新」では変わりません。${RESTART}`}
-                success={`${name} を ${version} に切り替えました`}
-                action={() =>
-                    runPluginAction({
-                        data: {
-                            server,
-                            name,
-                            action: "version",
-                            version: version ?? "",
-                        },
-                    }).finally(() => router.invalidate())
-                }
-            />
-        </div>
     );
 }
 

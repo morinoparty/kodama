@@ -36,17 +36,14 @@ export default defineConfig({
         createPreset({ brandColor: "mori", grayColor: stone, radius: "lg" }),
     ],
 
-    // Chlorophyll のコンポーネントを Web 2027 の色と書体に揃える。形と余白は管理画面向けの標準のまま使う。
+    // Chlorophyll のコンポーネントを Web 2027 の色に揃える。形と余白は管理画面向けの標準のまま使う。
     // コンポーネントは mori パレット経由で色を引くので、その 12 段階を leaf に差し替えれば全体が揃う
     theme: {
         extend: {
             tokens: {
                 fonts: {
                     sans: {
-                        value: "'GLF Fonem Mixed', 'GenJyuuGothicLP', 'Hiragino Sans', 'Noto Sans JP', system-ui, sans-serif",
-                    },
-                    en: {
-                        value: "'GLF Fonem', 'GenJyuuGothicLP', system-ui, sans-serif",
+                        value: "'Satoshi', 'GenJyuuGothicLP', 'Hiragino Sans', 'Noto Sans JP', system-ui, sans-serif",
                     },
                 },
                 colors: {
