@@ -180,7 +180,7 @@ const totalStyle = css({
     gap: "3",
     fontSize: { base: "xl", md: "2xl" },
     fontWeight: "bold",
-    color: "leaf.600",
+    color: "leaf.700",
 });
 
 function RouteView({ route }: { readonly route: RouteResult }) {

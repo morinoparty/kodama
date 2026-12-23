@@ -51,6 +51,7 @@ export function FormDialog({
                         <form
                             onSubmit={async (event) => {
                                 event.preventDefault();
+                                if (pending) return;
                                 const form = new FormData(event.currentTarget);
                                 if (
                                     await run(
@@ -84,7 +85,7 @@ export function FormDialog({
                                 <Button
                                     type="submit"
                                     size="md"
-                                    disabled={pending}
+                                    aria-disabled={pending}
                                 >
                                     {pending ? "保存中…" : "保存"}
                                 </Button>
@@ -179,7 +180,7 @@ export function ColorField({
                 onChange={(event) => setColor(event.target.value)}
                 pattern="#[0-9A-Fa-f]{6}"
                 title="#RRGGBB"
-                placeholder="#347E5E"
+                placeholder="例: #347E5E"
                 help={required ? undefined : "空なら自動で決まります"}
                 required={required}
             />
