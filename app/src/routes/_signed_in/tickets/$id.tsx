@@ -106,7 +106,7 @@ const factsStyle = css({
         lg: "minmax(0, 1fr)",
     },
     gap: "5",
-    "& dt": { textStyle: "sm", fontWeight: "bold", color: "leaf.600" },
+    "& dt": { textStyle: "sm", fontWeight: "bold", color: "leaf.700" },
     "& dd": { mt: "1", overflowWrap: "anywhere" },
 });
 

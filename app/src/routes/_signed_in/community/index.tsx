@@ -171,7 +171,7 @@ const emojiStyle = css({
         "'Apple Color Emoji', 'Segoe UI Emoji', 'Noto Color Emoji', sans-serif",
     fontSize: "4xl",
     lineHeight: "1",
-    color: "leaf.600",
+    color: "leaf.700",
 });
 
 const nameStyle = css({ textStyle: "sm", fontWeight: "bold" });
