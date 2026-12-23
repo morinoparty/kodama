@@ -21,10 +21,10 @@ export const Grid: Story = {
             <Tile title="プラグイン" to="/plugins">
                 更新、固定、診断、追加
             </Tile>
-            <Tile title="チケット" to="/tickets">
+            <Tile title="チケット" to="/tickets" index={1}>
                 問い合わせの確認と返信
             </Tile>
-            <Tile title="ショップ" to="/shops" />
+            <Tile title="ショップ" to="/shops" index={2} />
         </div>
     ),
 };
