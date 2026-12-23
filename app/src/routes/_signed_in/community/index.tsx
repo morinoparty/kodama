@@ -155,9 +155,10 @@ const stampStyle = css({
     gap: "1",
     minWidth: "0",
     p: "4",
-    borderRadius: "28px",
-    cornerShape: "superellipse(1.34)",
-    bg: "leaf.100",
+    borderWidth: "1px",
+    borderColor: "border",
+    borderRadius: "lg",
+    bg: "white",
     textAlign: "center",
     overflowWrap: "anywhere",
 });

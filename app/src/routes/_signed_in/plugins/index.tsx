@@ -33,13 +33,12 @@ function PluginsPage() {
     return (
         <Page label="PLUGINS" title="プラグイン">
             <div className={tileGridStyle}>
-                {servers.map(({ server, counts }, index) => (
+                {servers.map(({ server, counts }) => (
                     <Tile
                         key={server}
                         title={SERVER_LABELS[server]}
                         to="/plugins/$server"
                         params={{ server }}
-                        index={index}
                     >
                         {counts.ok
                             ? `導入済み ${counts.data.installed}、MPM の管理下 ${counts.data.managed}`

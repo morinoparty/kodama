@@ -92,7 +92,6 @@ const textareaStyle = css({
     minHeight: "40",
     bg: "white",
     fontFamily: "mono",
-    borderRadius: "20px",
 });
 
 const footerStyle = css({

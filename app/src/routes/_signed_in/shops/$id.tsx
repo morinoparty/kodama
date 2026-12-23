@@ -51,7 +51,7 @@ const detailsStyle = css({
     gridTemplateColumns: { base: "1fr", sm: "max-content 1fr" },
     columnGap: "10",
     rowGap: { base: "1", sm: "4" },
-    "& dt": { fontWeight: "bold", color: "leaf.700" },
+    "& dt": { color: "fg.muted" },
     "& dd": { mb: { base: "4", sm: "0" }, whiteSpace: "pre-line" },
 });
 
