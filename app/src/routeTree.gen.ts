@@ -14,13 +14,19 @@ import { Route as Signed_inIndexRouteImport } from './routes/_signed_in/index'
 import { Route as Signed_inCommunityIndexRouteImport } from './routes/_signed_in/community/index'
 import { Route as Signed_inPlayersIndexRouteImport } from './routes/_signed_in/players/index'
 import { Route as Signed_inPlayersPlayerRouteImport } from './routes/_signed_in/players/$player'
-import { Route as Signed_inPlayersRegisterRouteImport } from './routes/_signed_in/players/register'
 import { Route as Signed_inPluginsIndexRouteImport } from './routes/_signed_in/plugins/index'
+import { Route as Signed_inPluginsServerRouteImport } from './routes/_signed_in/plugins/$server'
 import { Route as Signed_inRailwayIndexRouteImport } from './routes/_signed_in/railway/index'
 import { Route as Signed_inShopsIndexRouteImport } from './routes/_signed_in/shops/index'
 import { Route as Signed_inTicketsIndexRouteImport } from './routes/_signed_in/tickets/index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as AuthSignInIndexRouteImport } from './routes/auth/sign-in/index'
+import { Route as Signed_inPluginsServerIndexRouteImport } from './routes/_signed_in/plugins/$server/index'
+import { Route as Signed_inPluginsServerAddRouteImport } from './routes/_signed_in/plugins/$server/add'
+import { Route as Signed_inPluginsServerDoctorRouteImport } from './routes/_signed_in/plugins/$server/doctor'
+import { Route as Signed_inPluginsServerJarsRouteImport } from './routes/_signed_in/plugins/$server/jars'
+import { Route as Signed_inPluginsServerJobsRouteImport } from './routes/_signed_in/plugins/$server/jobs'
+import { Route as Signed_inPluginsServerPluginNameRouteImport } from './routes/_signed_in/plugins/$server/plugin/$name'
 
 const Signed_inRoute = Signed_inRouteImport.update({
   id: '/_signed_in',
@@ -46,15 +52,14 @@ const Signed_inPlayersPlayerRoute = Signed_inPlayersPlayerRouteImport.update({
   path: '/players/$player',
   getParentRoute: () => Signed_inRoute,
 } as any)
-const Signed_inPlayersRegisterRoute =
-  Signed_inPlayersRegisterRouteImport.update({
-    id: '/players/register',
-    path: '/players/register',
-    getParentRoute: () => Signed_inRoute,
-  } as any)
 const Signed_inPluginsIndexRoute = Signed_inPluginsIndexRouteImport.update({
   id: '/plugins/',
   path: '/plugins/',
+  getParentRoute: () => Signed_inRoute,
+} as any)
+const Signed_inPluginsServerRoute = Signed_inPluginsServerRouteImport.update({
+  id: '/plugins/$server',
+  path: '/plugins/$server',
   getParentRoute: () => Signed_inRoute,
 } as any)
 const Signed_inRailwayIndexRoute = Signed_inRailwayIndexRouteImport.update({
@@ -82,11 +87,47 @@ const AuthSignInIndexRoute = AuthSignInIndexRouteImport.update({
   path: '/auth/sign-in/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Signed_inPluginsServerIndexRoute =
+  Signed_inPluginsServerIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => Signed_inPluginsServerRoute,
+  } as any)
+const Signed_inPluginsServerAddRoute =
+  Signed_inPluginsServerAddRouteImport.update({
+    id: '/add',
+    path: '/add',
+    getParentRoute: () => Signed_inPluginsServerRoute,
+  } as any)
+const Signed_inPluginsServerDoctorRoute =
+  Signed_inPluginsServerDoctorRouteImport.update({
+    id: '/doctor',
+    path: '/doctor',
+    getParentRoute: () => Signed_inPluginsServerRoute,
+  } as any)
+const Signed_inPluginsServerJarsRoute =
+  Signed_inPluginsServerJarsRouteImport.update({
+    id: '/jars',
+    path: '/jars',
+    getParentRoute: () => Signed_inPluginsServerRoute,
+  } as any)
+const Signed_inPluginsServerJobsRoute =
+  Signed_inPluginsServerJobsRouteImport.update({
+    id: '/jobs',
+    path: '/jobs',
+    getParentRoute: () => Signed_inPluginsServerRoute,
+  } as any)
+const Signed_inPluginsServerPluginNameRoute =
+  Signed_inPluginsServerPluginNameRouteImport.update({
+    id: '/plugin/$name',
+    path: '/plugin/$name',
+    getParentRoute: () => Signed_inPluginsServerRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof Signed_inIndexRoute
   '/players/$player': typeof Signed_inPlayersPlayerRoute
-  '/players/register': typeof Signed_inPlayersRegisterRoute
+  '/plugins/$server': typeof Signed_inPluginsServerRouteWithChildren
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/community/': typeof Signed_inCommunityIndexRoute
   '/players/': typeof Signed_inPlayersIndexRoute
@@ -95,11 +136,16 @@ export interface FileRoutesByFullPath {
   '/shops/': typeof Signed_inShopsIndexRoute
   '/tickets/': typeof Signed_inTicketsIndexRoute
   '/auth/sign-in/': typeof AuthSignInIndexRoute
+  '/plugins/$server/add': typeof Signed_inPluginsServerAddRoute
+  '/plugins/$server/doctor': typeof Signed_inPluginsServerDoctorRoute
+  '/plugins/$server/jars': typeof Signed_inPluginsServerJarsRoute
+  '/plugins/$server/jobs': typeof Signed_inPluginsServerJobsRoute
+  '/plugins/$server/': typeof Signed_inPluginsServerIndexRoute
+  '/plugins/$server/plugin/$name': typeof Signed_inPluginsServerPluginNameRoute
 }
 export interface FileRoutesByTo {
   '/': typeof Signed_inIndexRoute
   '/players/$player': typeof Signed_inPlayersPlayerRoute
-  '/players/register': typeof Signed_inPlayersRegisterRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/community': typeof Signed_inCommunityIndexRoute
   '/players': typeof Signed_inPlayersIndexRoute
@@ -108,13 +154,19 @@ export interface FileRoutesByTo {
   '/shops': typeof Signed_inShopsIndexRoute
   '/tickets': typeof Signed_inTicketsIndexRoute
   '/auth/sign-in': typeof AuthSignInIndexRoute
+  '/plugins/$server/add': typeof Signed_inPluginsServerAddRoute
+  '/plugins/$server/doctor': typeof Signed_inPluginsServerDoctorRoute
+  '/plugins/$server/jars': typeof Signed_inPluginsServerJarsRoute
+  '/plugins/$server/jobs': typeof Signed_inPluginsServerJobsRoute
+  '/plugins/$server': typeof Signed_inPluginsServerIndexRoute
+  '/plugins/$server/plugin/$name': typeof Signed_inPluginsServerPluginNameRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_signed_in': typeof Signed_inRouteWithChildren
   '/_signed_in/': typeof Signed_inIndexRoute
   '/_signed_in/players/$player': typeof Signed_inPlayersPlayerRoute
-  '/_signed_in/players/register': typeof Signed_inPlayersRegisterRoute
+  '/_signed_in/plugins/$server': typeof Signed_inPluginsServerRouteWithChildren
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/_signed_in/community/': typeof Signed_inCommunityIndexRoute
   '/_signed_in/players/': typeof Signed_inPlayersIndexRoute
@@ -123,13 +175,19 @@ export interface FileRoutesById {
   '/_signed_in/shops/': typeof Signed_inShopsIndexRoute
   '/_signed_in/tickets/': typeof Signed_inTicketsIndexRoute
   '/auth/sign-in/': typeof AuthSignInIndexRoute
+  '/_signed_in/plugins/$server/add': typeof Signed_inPluginsServerAddRoute
+  '/_signed_in/plugins/$server/doctor': typeof Signed_inPluginsServerDoctorRoute
+  '/_signed_in/plugins/$server/jars': typeof Signed_inPluginsServerJarsRoute
+  '/_signed_in/plugins/$server/jobs': typeof Signed_inPluginsServerJobsRoute
+  '/_signed_in/plugins/$server/': typeof Signed_inPluginsServerIndexRoute
+  '/_signed_in/plugins/$server/plugin/$name': typeof Signed_inPluginsServerPluginNameRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/players/$player'
-    | '/players/register'
+    | '/plugins/$server'
     | '/api/auth/$'
     | '/community/'
     | '/players/'
@@ -138,11 +196,16 @@ export interface FileRouteTypes {
     | '/shops/'
     | '/tickets/'
     | '/auth/sign-in/'
+    | '/plugins/$server/add'
+    | '/plugins/$server/doctor'
+    | '/plugins/$server/jars'
+    | '/plugins/$server/jobs'
+    | '/plugins/$server/'
+    | '/plugins/$server/plugin/$name'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
     | '/players/$player'
-    | '/players/register'
     | '/api/auth/$'
     | '/community'
     | '/players'
@@ -151,12 +214,18 @@ export interface FileRouteTypes {
     | '/shops'
     | '/tickets'
     | '/auth/sign-in'
+    | '/plugins/$server/add'
+    | '/plugins/$server/doctor'
+    | '/plugins/$server/jars'
+    | '/plugins/$server/jobs'
+    | '/plugins/$server'
+    | '/plugins/$server/plugin/$name'
   id:
     | '__root__'
     | '/_signed_in'
     | '/_signed_in/'
     | '/_signed_in/players/$player'
-    | '/_signed_in/players/register'
+    | '/_signed_in/plugins/$server'
     | '/api/auth/$'
     | '/_signed_in/community/'
     | '/_signed_in/players/'
@@ -165,6 +234,12 @@ export interface FileRouteTypes {
     | '/_signed_in/shops/'
     | '/_signed_in/tickets/'
     | '/auth/sign-in/'
+    | '/_signed_in/plugins/$server/add'
+    | '/_signed_in/plugins/$server/doctor'
+    | '/_signed_in/plugins/$server/jars'
+    | '/_signed_in/plugins/$server/jobs'
+    | '/_signed_in/plugins/$server/'
+    | '/_signed_in/plugins/$server/plugin/$name'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -210,18 +285,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Signed_inPlayersPlayerRouteImport
       parentRoute: typeof Signed_inRoute
     }
-    '/_signed_in/players/register': {
-      id: '/_signed_in/players/register'
-      path: '/players/register'
-      fullPath: '/players/register'
-      preLoaderRoute: typeof Signed_inPlayersRegisterRouteImport
-      parentRoute: typeof Signed_inRoute
-    }
     '/_signed_in/plugins/': {
       id: '/_signed_in/plugins/'
       path: '/plugins'
       fullPath: '/plugins/'
       preLoaderRoute: typeof Signed_inPluginsIndexRouteImport
+      parentRoute: typeof Signed_inRoute
+    }
+    '/_signed_in/plugins/$server': {
+      id: '/_signed_in/plugins/$server'
+      path: '/plugins/$server'
+      fullPath: '/plugins/$server'
+      preLoaderRoute: typeof Signed_inPluginsServerRouteImport
       parentRoute: typeof Signed_inRoute
     }
     '/_signed_in/railway/': {
@@ -259,13 +334,80 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSignInIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_signed_in/plugins/$server/': {
+      id: '/_signed_in/plugins/$server/'
+      path: '/'
+      fullPath: '/plugins/$server/'
+      preLoaderRoute: typeof Signed_inPluginsServerIndexRouteImport
+      parentRoute: typeof Signed_inPluginsServerRoute
+    }
+    '/_signed_in/plugins/$server/add': {
+      id: '/_signed_in/plugins/$server/add'
+      path: '/add'
+      fullPath: '/plugins/$server/add'
+      preLoaderRoute: typeof Signed_inPluginsServerAddRouteImport
+      parentRoute: typeof Signed_inPluginsServerRoute
+    }
+    '/_signed_in/plugins/$server/doctor': {
+      id: '/_signed_in/plugins/$server/doctor'
+      path: '/doctor'
+      fullPath: '/plugins/$server/doctor'
+      preLoaderRoute: typeof Signed_inPluginsServerDoctorRouteImport
+      parentRoute: typeof Signed_inPluginsServerRoute
+    }
+    '/_signed_in/plugins/$server/jars': {
+      id: '/_signed_in/plugins/$server/jars'
+      path: '/jars'
+      fullPath: '/plugins/$server/jars'
+      preLoaderRoute: typeof Signed_inPluginsServerJarsRouteImport
+      parentRoute: typeof Signed_inPluginsServerRoute
+    }
+    '/_signed_in/plugins/$server/jobs': {
+      id: '/_signed_in/plugins/$server/jobs'
+      path: '/jobs'
+      fullPath: '/plugins/$server/jobs'
+      preLoaderRoute: typeof Signed_inPluginsServerJobsRouteImport
+      parentRoute: typeof Signed_inPluginsServerRoute
+    }
+    '/_signed_in/plugins/$server/plugin/$name': {
+      id: '/_signed_in/plugins/$server/plugin/$name'
+      path: '/plugin/$name'
+      fullPath: '/plugins/$server/plugin/$name'
+      preLoaderRoute: typeof Signed_inPluginsServerPluginNameRouteImport
+      parentRoute: typeof Signed_inPluginsServerRoute
+    }
   }
 }
+
+interface Signed_inPluginsServerRouteChildren {
+  Signed_inPluginsServerAddRoute: typeof Signed_inPluginsServerAddRoute
+  Signed_inPluginsServerDoctorRoute: typeof Signed_inPluginsServerDoctorRoute
+  Signed_inPluginsServerJarsRoute: typeof Signed_inPluginsServerJarsRoute
+  Signed_inPluginsServerJobsRoute: typeof Signed_inPluginsServerJobsRoute
+  Signed_inPluginsServerIndexRoute: typeof Signed_inPluginsServerIndexRoute
+  Signed_inPluginsServerPluginNameRoute: typeof Signed_inPluginsServerPluginNameRoute
+}
+
+const Signed_inPluginsServerRouteChildren: Signed_inPluginsServerRouteChildren =
+  {
+    Signed_inPluginsServerAddRoute: Signed_inPluginsServerAddRoute,
+    Signed_inPluginsServerDoctorRoute: Signed_inPluginsServerDoctorRoute,
+    Signed_inPluginsServerJarsRoute: Signed_inPluginsServerJarsRoute,
+    Signed_inPluginsServerJobsRoute: Signed_inPluginsServerJobsRoute,
+    Signed_inPluginsServerIndexRoute: Signed_inPluginsServerIndexRoute,
+    Signed_inPluginsServerPluginNameRoute:
+      Signed_inPluginsServerPluginNameRoute,
+  }
+
+const Signed_inPluginsServerRouteWithChildren =
+  Signed_inPluginsServerRoute._addFileChildren(
+    Signed_inPluginsServerRouteChildren,
+  )
 
 interface Signed_inRouteChildren {
   Signed_inIndexRoute: typeof Signed_inIndexRoute
   Signed_inPlayersPlayerRoute: typeof Signed_inPlayersPlayerRoute
-  Signed_inPlayersRegisterRoute: typeof Signed_inPlayersRegisterRoute
+  Signed_inPluginsServerRoute: typeof Signed_inPluginsServerRouteWithChildren
   Signed_inCommunityIndexRoute: typeof Signed_inCommunityIndexRoute
   Signed_inPlayersIndexRoute: typeof Signed_inPlayersIndexRoute
   Signed_inPluginsIndexRoute: typeof Signed_inPluginsIndexRoute
@@ -277,7 +419,7 @@ interface Signed_inRouteChildren {
 const Signed_inRouteChildren: Signed_inRouteChildren = {
   Signed_inIndexRoute: Signed_inIndexRoute,
   Signed_inPlayersPlayerRoute: Signed_inPlayersPlayerRoute,
-  Signed_inPlayersRegisterRoute: Signed_inPlayersRegisterRoute,
+  Signed_inPluginsServerRoute: Signed_inPluginsServerRouteWithChildren,
   Signed_inCommunityIndexRoute: Signed_inCommunityIndexRoute,
   Signed_inPlayersIndexRoute: Signed_inPlayersIndexRoute,
   Signed_inPluginsIndexRoute: Signed_inPluginsIndexRoute,
