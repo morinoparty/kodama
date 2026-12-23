@@ -64,6 +64,7 @@ const buttonStyle = css({ alignSelf: "flex-start", px: "10" });
 function SignInPage() {
     return (
         <main className={pageStyle}>
+            <title>ログイン - Kodama</title>
             <img src={heroSky} alt="" className={skyStyle} />
             <img src={logoMark} alt="" className={logoStyle} />
             <h1 className={titleStyle}>Kodama</h1>

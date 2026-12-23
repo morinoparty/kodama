@@ -78,13 +78,17 @@ export default defineConfig({
                 colors: {
                     mori: {
                         bg: { DEFAULT: { value: "{colors.leaf.50}" } },
-                        fg: { muted: { value: "{colors.leaf.700}" } },
+                        fg: {
+                            DEFAULT: { value: "{colors.leaf.800}" },
+                            muted: { value: "{colors.leaf.700}" },
+                            subtle: { value: "{colors.leaf.700}" },
+                        },
                     },
                     fg: {
                         DEFAULT: { value: "{colors.leaf.800}" },
                         muted: { value: "{colors.leaf.700}" },
                         subtle: { value: "{colors.leaf.700}" },
-                        placeholder: { value: "{colors.leaf.700}" },
+                        placeholder: { value: "{colors.leaf.600}" },
                     },
                     border: {
                         DEFAULT: { value: "{colors.leaf.200}" },
@@ -113,6 +117,10 @@ export default defineConfig({
                     popover: { value: "20px" },
                     panel: { value: "28px" },
                 },
+            },
+            slotRecipes: {
+                // control をピル型にしたぶん、ラジオボタンに見えないよう四角へ戻す
+                checkbox: { base: { control: { borderRadius: "6px" } } },
             },
             recipes: {
                 button: {
