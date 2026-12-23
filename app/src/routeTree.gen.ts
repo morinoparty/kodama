@@ -20,6 +20,7 @@ import { Route as Signed_inPluginsServerRouteImport } from './routes/_signed_in/
 import { Route as Signed_inRailwayIndexRouteImport } from './routes/_signed_in/railway/index'
 import { Route as Signed_inShopsIndexRouteImport } from './routes/_signed_in/shops/index'
 import { Route as Signed_inTicketsIndexRouteImport } from './routes/_signed_in/tickets/index'
+import { Route as Signed_inTicketsIdRouteImport } from './routes/_signed_in/tickets/$id'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as AuthSignInIndexRouteImport } from './routes/auth/sign-in/index'
 import { Route as Signed_inPluginsServerIndexRouteImport } from './routes/_signed_in/plugins/$server/index'
@@ -84,6 +85,11 @@ const Signed_inTicketsIndexRoute = Signed_inTicketsIndexRouteImport.update({
   path: '/tickets/',
   getParentRoute: () => Signed_inRoute,
 } as any)
+const Signed_inTicketsIdRoute = Signed_inTicketsIdRouteImport.update({
+  id: '/tickets/$id',
+  path: '/tickets/$id',
+  getParentRoute: () => Signed_inRoute,
+} as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
   id: '/api/auth/$',
   path: '/api/auth/$',
@@ -136,6 +142,7 @@ export interface FileRoutesByFullPath {
   '/players/$player': typeof Signed_inPlayersPlayerRoute
   '/players/register': typeof Signed_inPlayersRegisterRoute
   '/plugins/$server': typeof Signed_inPluginsServerRouteWithChildren
+  '/tickets/$id': typeof Signed_inTicketsIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/community/': typeof Signed_inCommunityIndexRoute
   '/players/': typeof Signed_inPlayersIndexRoute
@@ -155,6 +162,7 @@ export interface FileRoutesByTo {
   '/': typeof Signed_inIndexRoute
   '/players/$player': typeof Signed_inPlayersPlayerRoute
   '/players/register': typeof Signed_inPlayersRegisterRoute
+  '/tickets/$id': typeof Signed_inTicketsIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/community': typeof Signed_inCommunityIndexRoute
   '/players': typeof Signed_inPlayersIndexRoute
@@ -177,6 +185,7 @@ export interface FileRoutesById {
   '/_signed_in/players/$player': typeof Signed_inPlayersPlayerRoute
   '/_signed_in/players/register': typeof Signed_inPlayersRegisterRoute
   '/_signed_in/plugins/$server': typeof Signed_inPluginsServerRouteWithChildren
+  '/_signed_in/tickets/$id': typeof Signed_inTicketsIdRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
   '/_signed_in/community/': typeof Signed_inCommunityIndexRoute
   '/_signed_in/players/': typeof Signed_inPlayersIndexRoute
@@ -199,6 +208,7 @@ export interface FileRouteTypes {
     | '/players/$player'
     | '/players/register'
     | '/plugins/$server'
+    | '/tickets/$id'
     | '/api/auth/$'
     | '/community/'
     | '/players/'
@@ -218,6 +228,7 @@ export interface FileRouteTypes {
     | '/'
     | '/players/$player'
     | '/players/register'
+    | '/tickets/$id'
     | '/api/auth/$'
     | '/community'
     | '/players'
@@ -239,6 +250,7 @@ export interface FileRouteTypes {
     | '/_signed_in/players/$player'
     | '/_signed_in/players/register'
     | '/_signed_in/plugins/$server'
+    | '/_signed_in/tickets/$id'
     | '/api/auth/$'
     | '/_signed_in/community/'
     | '/_signed_in/players/'
@@ -340,6 +352,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Signed_inTicketsIndexRouteImport
       parentRoute: typeof Signed_inRoute
     }
+    '/_signed_in/tickets/$id': {
+      id: '/_signed_in/tickets/$id'
+      path: '/tickets/$id'
+      fullPath: '/tickets/$id'
+      preLoaderRoute: typeof Signed_inTicketsIdRouteImport
+      parentRoute: typeof Signed_inRoute
+    }
     '/api/auth/$': {
       id: '/api/auth/$'
       path: '/api/auth/$'
@@ -429,6 +448,7 @@ interface Signed_inRouteChildren {
   Signed_inPlayersPlayerRoute: typeof Signed_inPlayersPlayerRoute
   Signed_inPlayersRegisterRoute: typeof Signed_inPlayersRegisterRoute
   Signed_inPluginsServerRoute: typeof Signed_inPluginsServerRouteWithChildren
+  Signed_inTicketsIdRoute: typeof Signed_inTicketsIdRoute
   Signed_inCommunityIndexRoute: typeof Signed_inCommunityIndexRoute
   Signed_inPlayersIndexRoute: typeof Signed_inPlayersIndexRoute
   Signed_inPluginsIndexRoute: typeof Signed_inPluginsIndexRoute
@@ -442,6 +462,7 @@ const Signed_inRouteChildren: Signed_inRouteChildren = {
   Signed_inPlayersPlayerRoute: Signed_inPlayersPlayerRoute,
   Signed_inPlayersRegisterRoute: Signed_inPlayersRegisterRoute,
   Signed_inPluginsServerRoute: Signed_inPluginsServerRouteWithChildren,
+  Signed_inTicketsIdRoute: Signed_inTicketsIdRoute,
   Signed_inCommunityIndexRoute: Signed_inCommunityIndexRoute,
   Signed_inPlayersIndexRoute: Signed_inPlayersIndexRoute,
   Signed_inPluginsIndexRoute: Signed_inPluginsIndexRoute,
