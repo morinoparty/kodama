@@ -1,10 +1,11 @@
 import { Timeline } from "@morinoparty/chlorophyll-react";
-import { createFileRoute, useRouter } from "@tanstack/react-router";
+import { createFileRoute, Link, useRouter } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import type { ReactNode } from "react";
 import { css } from "styled-system/css";
 import { z } from "zod";
 import { ConfirmButton } from "@/components/confirm-button";
+import { ExternalLink } from "@/components/external-link";
 import { Section } from "@/components/page";
 import { LoadedView, Note, Panel } from "@/components/panel";
 import { callApi } from "@/lib/api";
@@ -22,6 +23,7 @@ import { StatusBadge } from "../../-components/status-badge";
 import { useSlow } from "../../-components/use-slow";
 import { VersionButton } from "../../-components/version-button";
 import { mergePlugins, type PluginRow } from "../../-functions/merge";
+import { projectUrl } from "../../-functions/origins";
 import { managementOf } from "../../-functions/versions";
 
 /** 配布元に載っている情報 */
@@ -100,7 +102,6 @@ const factsStyle = css({
     rowGap: "5",
     "& dt": { textStyle: "sm", color: "fg.muted" },
     "& dd": { mt: "1", fontWeight: "bold" },
-    "& a": { textDecoration: "underline", textUnderlineOffset: "4px" },
 });
 
 const connectStyle = css({
@@ -150,6 +151,7 @@ function Plugin({
         row && !row.managed && (row.available || project)
             ? { ...row, available: row.available ?? { name: row.name } }
             : undefined;
+    const origin = row?.origin ?? row?.available?.origin;
     const website = project?.homepage ?? jar?.website;
     const dependents = dependencies.ok
         ? dependencies.data?.reverseDependencies
@@ -162,8 +164,25 @@ function Plugin({
         ["最新のバージョン", project?.latestVersion ?? row?.latest],
         ["ファイル", jar?.file?.name ?? record?.download.fileName],
         ["作者", jar?.authors?.join("、")],
-        ["リポジトリ", row?.origin ?? row?.available?.origin],
-        ["配布元", project ? `${project.source} ${project.slug}` : null],
+        [
+            "リポジトリ",
+            origin ? (
+                <ExternalLink key="origin" href={origin.url}>
+                    {origin.label}
+                </ExternalLink>
+            ) : null,
+        ],
+        [
+            "配布元",
+            project ? (
+                <ExternalLink
+                    key="source"
+                    href={projectUrl(project.source, project.slug)}
+                >
+                    {project.source} {project.slug}
+                </ExternalLink>
+            ) : null,
+        ],
         ["ライセンス", project?.license],
         [
             "ダウンロード数",
@@ -178,14 +197,9 @@ function Plugin({
         [
             "Web サイト",
             website ? (
-                <a
-                    key="website"
-                    href={website}
-                    target="_blank"
-                    rel="noreferrer"
-                >
+                <ExternalLink key="website" href={website}>
                     開く
-                </a>
+                </ExternalLink>
             ) : null,
         ],
     ];
@@ -241,8 +255,20 @@ function Plugin({
                         MPM の記録と違う jar（{row.strayJar}
                         ）が置かれています。このまま入れ直すと jar が 2
                         つになるので、更新・再インストール・切り替えはできません。MPM
-                        で入れ直すときは、先に「jar」からこの jar
-                        を削除してください。
+                        で入れ直すときは、先に
+                        <Link
+                            to="/plugins/$server/jars"
+                            params={{ server }}
+                            search={{ q: row.strayJar }}
+                            className={css({
+                                fontWeight: "bold",
+                                textDecoration: "underline",
+                                textUnderlineOffset: "4px",
+                            })}
+                        >
+                            jar のページでこの jar を削除
+                        </Link>
+                        してください。
                     </Note>
                 ) : null}
                 {managed && !check ? (

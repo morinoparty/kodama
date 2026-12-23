@@ -25,6 +25,8 @@ interface Jar {
     readonly pendingDeletion: boolean;
 }
 
+const searchSchema = z.object({ q: z.coerce.string().optional() });
+
 const getJars = createServerFn()
     .middleware([staffMiddleware])
     .validator(serverSchema)
@@ -45,12 +47,14 @@ const deleteJar = createServerFn({ method: "POST" })
     );
 
 export const Route = createFileRoute("/_signed_in/plugins/$server/jars")({
+    validateSearch: searchSchema,
     loader: ({ params }) => getJars({ data: params.server }),
     component: JarsPage,
 });
 
 function JarsPage() {
     const { server } = Route.useParams();
+    const { q } = Route.useSearch();
     const jars = Route.useLoaderData();
 
     return (
@@ -62,6 +66,8 @@ function JarsPage() {
             <LoadedView result={jars}>
                 {(rows) => (
                     <DataTable
+                        key={`${server}/${q}`}
+                        initialQuery={q}
                         rows={rows}
                         rowKey={(row) => row.fileName}
                         columns={[

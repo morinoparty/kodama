@@ -85,7 +85,7 @@ export function VersionButton({
             }
             description={
                 connecting
-                    ? `${where} (${row.current}) を ${available?.origin ?? "MPM のリポジトリ"} の jar に入れ替えて、MPM で管理します。いまの jar は消えます。${RESTART}`
+                    ? `${where} (${row.current}) を ${available?.origin?.label ?? "MPM のリポジトリ"} の jar に入れ替えて、MPM で管理します。いまの jar は消えます。${RESTART}`
                     : `${where} を入れ替えます。latest は「更新」のたびに最新になり、バージョンを選ぶとそこに固定します。このプラグインに同期しているものも一緒に変わります。${RESTART}`
             }
             success={

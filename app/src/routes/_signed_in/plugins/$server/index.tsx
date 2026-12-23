@@ -3,6 +3,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { css } from "styled-system/css";
 import { type Column, DataTable } from "@/components/data-table";
+import { ExternalLink } from "@/components/external-link";
 import { PillFilter } from "@/components/page";
 import { LoadedView, Note } from "@/components/panel";
 import { settle } from "@/lib/loaded";
@@ -94,10 +95,20 @@ const columnsFor = (server: ServerName): Column<PluginRow>[] => [
     },
     {
         header: "リポジトリ",
-        value: (row) => row.origin ?? row.available?.origin,
-        cell: (row) =>
-            row.origin ??
-            (row.available ? `${row.available.origin}（未接続）` : "—"),
+        value: (row) => (row.origin ?? row.available?.origin)?.label,
+        cell: (row) => {
+            const origin = row.origin ?? row.available?.origin;
+            return origin ? (
+                <>
+                    <ExternalLink href={origin.url}>
+                        {origin.label}
+                    </ExternalLink>
+                    {row.origin ? null : "（未接続）"}
+                </>
+            ) : (
+                "—"
+            );
+        },
     },
     {
         header: "操作",

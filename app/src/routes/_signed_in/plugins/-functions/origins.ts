@@ -16,10 +16,17 @@ export interface RepositoryIndex {
     readonly children?: readonly { readonly index: string }[];
 }
 
-interface Origin {
+/** 定義が載っている MPM のリポジトリ */
+export interface Repository {
+    /** `mpm:grid` や `moripa:utils` */
+    readonly label: string;
+    /** index.json の場所 */
+    readonly url: string;
+}
+
+interface Origin extends Repository {
     /** index に載っている名前。MPM に渡すときは、この表記でないと見つからない */
     readonly name: string;
-    readonly label: string;
     readonly repositories: readonly string[];
 }
 
@@ -66,6 +73,7 @@ export const resolveOrigins = async (
                         found.set(name, {
                             name,
                             label: labelOf(node, indexes[i]),
+                            url: node,
                             repositories: (plugin.repositories ?? []).map(
                                 repositoryKey,
                             ),
@@ -107,12 +115,12 @@ export const originOf = (
             readonly id: string;
         } | null;
     },
-) => {
+): Repository | undefined => {
     const origin = origins.get(plugin.name);
     return origin &&
         plugin.repository &&
         origin.repositories.includes(repositoryKey(plugin.repository))
-        ? origin.label
+        ? { label: origin.label, url: origin.url }
         : undefined;
 };
 
@@ -125,5 +133,24 @@ export const availableOf = (
     const origin = [...origins.values()].find(
         ({ name }) => name.toLowerCase() === key,
     );
-    return origin && { name: origin.name, origin: origin.label };
+    return (
+        origin && {
+            name: origin.name,
+            origin: { label: origin.label, url: origin.url },
+        }
+    );
+};
+
+/** 配布元のページ。type は MPM が返す名前 (`MODRINTH` など) */
+export const projectUrl = (type: string, id: string) => {
+    switch (type.toLowerCase()) {
+        case "modrinth":
+            return `https://modrinth.com/project/${id}`;
+        case "github":
+            return `https://github.com/${id}`;
+        case "spigotmc":
+            return `https://www.spigotmc.org/resources/${id}`;
+        case "hangar":
+            return `https://hangar.papermc.io/${id}`;
+    }
 };
