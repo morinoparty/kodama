@@ -33,10 +33,10 @@ export default defineConfig({
         // Panda 2 は preset-base (ユーティリティ・条件・パターン) を自動では足さない
         "@pandacss/preset-base",
         "@pandacss/preset-panda",
-        createPreset({ brandColor: "mori", grayColor: stone, radius: "lg" }),
+        createPreset({ brandColor: "mori", grayColor: stone, radius: "3xl" }),
     ],
 
-    // Chlorophyll のコンポーネントを Web 2027 の色に揃える。形と余白は管理画面向けの標準のまま使う。
+    // Chlorophyll のコンポーネントを Web 2027 の見た目に寄せる。
     // コンポーネントは mori パレット経由で色を引くので、その 12 段階を leaf に差し替えれば全体が揃う
     theme: {
         extend: {
@@ -73,14 +73,24 @@ export default defineConfig({
             },
             semanticTokens: {
                 colors: {
-                    // 地と文字は無彩色にして、緑は操作できるものと選択中のものに使う
                     mori: {
-                        bg: { DEFAULT: { value: p3("#fafbfa").value } },
+                        bg: { DEFAULT: { value: "{colors.leaf.50}" } },
                         fg: {
-                            DEFAULT: { value: "{colors.gray.12}" },
-                            muted: { value: "{colors.gray.11}" },
-                            subtle: { value: "{colors.gray.11}" },
+                            DEFAULT: { value: "{colors.leaf.800}" },
+                            muted: { value: "{colors.leaf.700}" },
+                            subtle: { value: "{colors.leaf.700}" },
                         },
+                    },
+                    fg: {
+                        DEFAULT: { value: "{colors.leaf.800}" },
+                        muted: { value: "{colors.leaf.700}" },
+                        subtle: { value: "{colors.leaf.700}" },
+                        placeholder: { value: "{colors.leaf.600}" },
+                    },
+                    border: {
+                        DEFAULT: { value: "{colors.leaf.200}" },
+                        muted: { value: "{colors.leaf.200}" },
+                        subtle: { value: "{colors.leaf.100}" },
                     },
                 },
                 // 影を使わず、面の色だけで重なりを見せる
@@ -98,6 +108,16 @@ export default defineConfig({
                         },
                     },
                 },
+                radii: {
+                    item: { value: "12px" },
+                    control: { value: "{radii.full}" },
+                    popover: { value: "20px" },
+                    panel: { value: "28px" },
+                },
+            },
+            slotRecipes: {
+                // control をピル型にしたぶん、ラジオボタンに見えないよう四角へ戻す
+                checkbox: { base: { control: { borderRadius: "6px" } } },
             },
             recipes: {
                 button: {
@@ -110,13 +130,13 @@ export default defineConfig({
                                 },
                             },
                             secondary: {
-                                // 影の代わりに罫線で、白い面の上のボタンだと分かるようにする
-                                borderWidth: "1px",
-                                borderColor: "border",
+                                // Panel (leaf.100) の上に置いても見えるよう一段濃くする
+                                bg: "leaf.200",
+                                color: "leaf.800",
                                 "&:not(:disabled):not([data-disabled]):hover": {
-                                    bg: "leaf.50",
+                                    bg: "white",
                                 },
-                                _disabled: { opacity: "0.5" },
+                                _disabled: { bg: "leaf.200", opacity: "0.5" },
                             },
                         },
                     },

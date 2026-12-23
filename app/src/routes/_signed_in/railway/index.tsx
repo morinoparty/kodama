@@ -105,10 +105,10 @@ function RailwayPage() {
                 <Tile title="グループ" to="/railway/group">
                     駅の並びと駅番号
                 </Tile>
-                <Tile title="路線" to="/railway/railway">
+                <Tile title="路線" to="/railway/railway" index={1}>
                     区間、所要時間、点検
                 </Tile>
-                <Tile title="駅" to="/railway/station">
+                <Tile title="駅" to="/railway/station" index={2}>
                     名前、座標、色
                 </Tile>
             </div>
