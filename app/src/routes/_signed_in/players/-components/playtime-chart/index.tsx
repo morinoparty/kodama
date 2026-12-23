@@ -49,7 +49,7 @@ const tipStyle = css({
     px: "3",
     py: "1",
     borderRadius: "full",
-    bg: "leaf.600",
+    bg: "leaf.700",
     color: "leaf.50",
     textStyle: "xs",
     fontWeight: "bold",

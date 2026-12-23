@@ -239,7 +239,7 @@ const serverHeadStyle = css({
     justifyContent: "space-between",
     fontSize: "2xl",
     fontWeight: "bold",
-    color: "leaf.600",
+    color: "leaf.700",
 });
 
 const factsStyle = css({
@@ -272,7 +272,7 @@ const tabListStyle = css({
         bg: "leaf.100",
         color: "leaf.700",
         fontWeight: "bold",
-        "&[data-selected]": { bg: "leaf.600", color: "leaf.50" },
+        "&[data-selected]": { bg: "leaf.700", color: "leaf.50" },
     },
 });
 
