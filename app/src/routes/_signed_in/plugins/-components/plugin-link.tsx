@@ -4,7 +4,7 @@ import type { ServerName } from "@/lib/servers";
 
 const linkStyle = css({
     fontWeight: "bold",
-    color: "leaf.600",
+    color: "leaf.700",
     _hover: { textDecoration: "underline", textUnderlineOffset: "4px" },
 });
 

@@ -148,16 +148,16 @@ const pendingStyle = css({
     display: "flex",
     alignItems: "center",
     gap: "3",
-    color: "leaf.600",
+    color: "leaf.700",
 });
 
 const verdictStyle = css({
     fontSize: "xl",
     fontWeight: "bold",
-    color: "leaf.600",
+    color: "leaf.700",
 });
 
-const groupTitleStyle = css({ fontWeight: "bold", color: "leaf.600" });
+const groupTitleStyle = css({ fontWeight: "bold", color: "leaf.700" });
 
 function Diagnosis({ server }: { readonly server: ServerName }) {
     const report = useSlow(() => diagnose({ data: server }), server);
