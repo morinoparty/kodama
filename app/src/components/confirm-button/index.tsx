@@ -37,7 +37,13 @@ export function ConfirmButton({
 }: ConfirmButtonProps) {
     const [open, setOpen] = useState(false);
     const { pending, run } = useAction();
-    const palette = danger ? css({ colorPalette: "red" }) : undefined;
+    const palette = danger
+        ? css({
+              colorPalette: "red",
+              // solid (red.9) は白文字とのコントラストが足りない
+              bg: "red.11",
+          })
+        : undefined;
 
     return (
         <Dialog.Root
@@ -78,8 +84,10 @@ export function ConfirmButton({
                             <Button
                                 size="md"
                                 className={palette}
-                                disabled={pending}
+                                // disabled にするとフォーカスが外れ、失敗したあとキーボードでやり直せない
+                                aria-disabled={pending}
                                 onClick={async () => {
+                                    if (pending) return;
                                     if (await run(action, success)) {
                                         setOpen(false);
                                     }
