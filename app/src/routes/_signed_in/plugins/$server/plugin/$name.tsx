@@ -214,7 +214,9 @@ function Plugin({
                             {row ? (
                                 <StatusBadge status={row.status} />
                             ) : (
-                                <Note>このサーバーには入っていません</Note>
+                                <Note>
+                                    このサーバーでは読み込まれていません
+                                </Note>
                             )}
                         </div>
                     )}
@@ -229,6 +231,15 @@ function Plugin({
                         ) : null,
                     )}
                 </dl>
+                {row?.strayJar ? (
+                    <Note>
+                        MPM の記録と違う jar（{row.strayJar}
+                        ）が置かれています。このまま入れ直すと jar が 2
+                        つになるので、更新・再インストール・切り替えはできません。MPM
+                        で入れ直すときは、先に「jar」からこの jar
+                        を削除してください。
+                    </Note>
+                ) : null}
                 {managed && !check ? (
                     <Note>更新があるか確認しています…</Note>
                 ) : null}
@@ -324,7 +335,7 @@ const RESTART = "反映されるのは、サーバーの再起動後です。";
 
 function Actions({
     server,
-    plugin: { name, status, target },
+    plugin: { name, status, target, isLocked, strayJar },
     dependents,
 }: {
     readonly server: ServerName;
@@ -354,7 +365,7 @@ function Actions({
                 success={`${name} を更新しました`}
                 action={run("update")}
             />
-            {status === "ロック中" ? (
+            {isLocked ? (
                 <ConfirmButton
                     label="ロックを外す"
                     size="md"
@@ -376,6 +387,7 @@ function Actions({
             <ConfirmButton
                 label={install}
                 size="md"
+                disabled={Boolean(strayJar)}
                 title={`${name} を${install}しますか？`}
                 description={`${where} の jar をダウンロードして置きます。前の jar は置き換わります。${RESTART}`}
                 success={`${name} を${install}しました`}
@@ -402,13 +414,14 @@ function Actions({
 
 function VersionSwitch({
     server,
-    plugin: { name, current },
+    plugin: { name, current, strayJar },
     versions,
 }: {
     readonly server: ServerName;
     readonly plugin: PluginRow;
     readonly versions: readonly string[];
 }) {
+    const router = useRouter();
     const [version, setVersion] = useState<string>();
     const collection = createListCollection({
         items: versions.map((value) => ({
@@ -458,7 +471,7 @@ function VersionSwitch({
             <ConfirmButton
                 label="切り替える"
                 size="md"
-                disabled={!version || version === current}
+                disabled={!version || version === current || Boolean(strayJar)}
                 title={`${name} を ${version} にしますか？`}
                 description={`${SERVER_LABELS[server]}の ${name} を ${current ?? "未導入"} から ${version} に入れ替え、このバージョンに固定します。以後は「更新」では変わりません。${RESTART}`}
                 success={`${name} を ${version} に切り替えました`}
@@ -470,7 +483,7 @@ function VersionSwitch({
                             action: "version",
                             version: version ?? "",
                         },
-                    })
+                    }).finally(() => router.invalidate())
                 }
             />
         </div>

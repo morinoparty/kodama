@@ -5,19 +5,30 @@ import { ConfirmButton } from "@/components/confirm-button";
 import { callApi } from "@/lib/api";
 import { SERVER_LABELS, type ServerName, serverSchema } from "@/lib/servers";
 import { staffMiddleware } from "@/lib/staff";
+import { assertNoStrayJar } from "../-api/lists";
 
 // 一括更新は数分かかりうるので、応答を待つ /plugins/update ではなくジョブとして受け付けてもらう。
 // MPM にあるジョブの種類は、今のところ update_all だけ
 const startUpdateAll = createServerFn({ method: "POST" })
     .middleware([staffMiddleware])
     .validator(serverSchema)
-    .handler(({ data, context }) =>
-        callApi<{ id: string }>(data, "/plugins/mpm/jobs", "一括更新の開始", {
-            method: "POST",
-            body: { type: "update_all", force: false, skipIntegrity: false },
-            by: context.viewer,
-        }),
-    );
+    .handler(async ({ data, context }) => {
+        await assertNoStrayJar(data);
+        return callApi<{ id: string }>(
+            data,
+            "/plugins/mpm/jobs",
+            "一括更新の開始",
+            {
+                method: "POST",
+                body: {
+                    type: "update_all",
+                    force: false,
+                    skipIntegrity: false,
+                },
+                by: context.viewer,
+            },
+        );
+    });
 
 export function UpdateAllButton({
     server,

@@ -5,6 +5,7 @@ import { segment } from "@/lib/segment";
 import { serverSchema } from "@/lib/servers";
 import { staffMiddleware } from "@/lib/staff";
 import type { UpdateCheck } from "../-functions/merge";
+import { assertNoStrayJar } from "./lists";
 
 /** 配布元に問い合わせ直すので、サーバーによっては 10 秒ほどかかる */
 export const checkUpdates = createServerFn()
@@ -17,6 +18,13 @@ export const checkUpdates = createServerFn()
             "更新の確認",
         ),
     );
+
+interface UpdateResult {
+    readonly pluginName: string;
+    readonly success: boolean;
+    readonly skipped: boolean;
+    readonly errorMessage?: string | null;
+}
 
 const target = z.object({ server: serverSchema, name: z.string().min(1) });
 
@@ -51,6 +59,9 @@ export const runPluginAction = createServerFn({ method: "POST" })
                         skipIntegrity: false,
                     }
                   : undefined;
+        if (["update", "install", "version"].includes(data.action)) {
+            await assertNoStrayJar(data.server, data.name);
+        }
         const result = await callApi<object>(
             data.server,
             `/plugins/mpm/plugins/${segment(data.name)}/${data.action}`,
@@ -58,23 +69,27 @@ export const runPluginAction = createServerFn({ method: "POST" })
             { method: "POST", body, by: context.viewer },
         );
 
-        // 更新系は失敗しても 200 で返り、結果の中に理由が入る。
+        // 更新系は失敗しても 200 で返り、結果の中に理由が入る。連動する更新だけが失敗したときは、
+        // success が true のまま errorMessage が付くことがある。
         // skipped は固定中の連動プラグインを意図どおり飛ばしたもので、失敗ではない
-        const failed = [result].flat().find(
-            (
-                item,
-            ): item is {
-                success: false;
-                pluginName: string;
-                errorMessage?: string;
-            } =>
-                "success" in item &&
-                item.success === false &&
-                !("skipped" in item && item.skipped),
+        const items = [result]
+            .flat()
+            .filter((item): item is UpdateResult => "success" in item);
+        const failed = items.filter(
+            (item) => !item.skipped && (!item.success || item.errorMessage),
         );
-        if (failed) {
+        if (failed.length > 0) {
+            const done = items.filter((item) => item.success);
             throw new Error(
-                `${failed.pluginName}: ${failed.errorMessage ?? "理由は不明です"}`,
+                [
+                    ...done.map(
+                        (item) => `${item.pluginName} は変わりました。`,
+                    ),
+                    ...failed.map(
+                        (item) =>
+                            `${item.pluginName}: ${item.errorMessage ?? "理由は不明です"}`,
+                    ),
+                ].join(" "),
             );
         }
     });

@@ -13,6 +13,7 @@ import { settle } from "@/lib/loaded";
 import { segment } from "@/lib/segment";
 import { SERVER_LABELS, type ServerName, serverSchema } from "@/lib/servers";
 import { staffMiddleware } from "@/lib/staff";
+import { orNull } from "../-api/lists";
 import { PluginLink } from "../-components/plugin-link";
 import { ServerPage } from "../-components/server-page";
 import { UpdateAllButton } from "../-components/update-all-button";
@@ -55,10 +56,12 @@ const getJobs = createServerFn()
             ),
             id
                 ? settle(
-                      callApi<JobDetail>(
-                          server,
-                          `/plugins/mpm/jobs/${segment(id)}`,
-                          "ジョブの取得",
+                      orNull(
+                          callApi<JobDetail>(
+                              server,
+                              `/plugins/mpm/jobs/${segment(id)}`,
+                              "ジョブの取得",
+                          ),
                       ),
                   )
                 : null,
@@ -102,7 +105,9 @@ function JobsPage() {
 
     // 実行中は、読み終わるたびに 2 秒おいて読み直す
     useEffect(() => {
-        if (!data.job?.ok || data.job.data.state !== "RUNNING") return;
+        // 取得に失敗しただけなら、サーバー側ではまだ動いている
+        if (!data.job) return;
+        if (data.job.ok && data.job.data?.state !== "RUNNING") return;
         const timer = setTimeout(
             () =>
                 router.invalidate({
@@ -123,7 +128,15 @@ function JobsPage() {
             {job ? (
                 <Section title="ジョブの詳細">
                     <LoadedView result={job}>
-                        {(detail) => <JobView server={server} job={detail} />}
+                        {(detail) =>
+                            detail ? (
+                                <JobView server={server} job={detail} />
+                            ) : (
+                                <Note>
+                                    このジョブの記録はありません。サーバーを再起動すると消えます
+                                </Note>
+                            )
+                        }
                     </LoadedView>
                 </Section>
             ) : null}

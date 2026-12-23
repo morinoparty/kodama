@@ -29,7 +29,9 @@ interface Hit {
     readonly url?: string | null;
 }
 
-const searchSchema = z.object({ q: z.string().trim().min(1).optional() });
+const searchSchema = z.object({
+    q: z.coerce.string().trim().min(1).optional(),
+});
 
 const search = createServerFn()
     .middleware([staffMiddleware])
@@ -143,12 +145,16 @@ function AddPage() {
                                     {
                                         header: "プラグイン",
                                         value: (row) => row.name,
-                                        cell: (row) => (
-                                            <PluginLink
-                                                server={server}
-                                                name={row.name}
-                                            />
-                                        ),
+                                        // GitHub の "owner/repo" は MPM の名前にならず、詳細を引けない
+                                        cell: (row) =>
+                                            row.name.includes("/") ? (
+                                                row.name
+                                            ) : (
+                                                <PluginLink
+                                                    server={server}
+                                                    name={row.name}
+                                                />
+                                            ),
                                     },
                                     {
                                         header: "配布元",

@@ -31,6 +31,7 @@ const FILTERS = [
     { value: "all", label: "すべて" },
     { value: "update", label: "更新あり" },
     { value: "pinned", label: "固定中" },
+    { value: "attention", label: "要確認" },
     { value: "unmanaged", label: "管理外" },
 ] as const;
 
@@ -39,6 +40,7 @@ type Filter = (typeof FILTERS)[number]["value"];
 const FILTER_STATUSES: Record<Exclude<Filter, "all">, readonly Status[]> = {
     update: ["更新あり"],
     pinned: ["固定中", "ロック中"],
+    attention: ["記録と違う", "再起動待ち", "未導入", "確認失敗"],
     unmanaged: ["管理外"],
 };
 

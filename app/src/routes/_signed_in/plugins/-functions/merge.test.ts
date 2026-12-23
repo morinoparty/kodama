@@ -77,3 +77,24 @@ test("unmanaged jars and managed plugins without a jar are both kept", () => {
     assert.equal(missing.status, "未導入");
     assert.equal(missing.current, null);
 });
+
+test("a hand-placed jar shows its own version and offers no update", () => {
+    const row = only(
+        [jar("Foo", "3.0")],
+        [{ ...managed("Foo", true), hasJar: true, strayJar: "Foo-3.0.jar" }],
+        { outdated: [check("Foo", "2.0", "2.0")], errors: [] },
+    );
+    assert.equal(row.status, "記録と違う");
+    assert.equal(row.current, "3.0");
+    assert.equal(row.target, undefined);
+    assert.equal(row.isLocked, true);
+});
+
+test("jars that differ from what is loaded wait for a restart", () => {
+    const [removed, added] = mergePlugins(
+        [{ ...jar("Bar"), hasJar: false }],
+        [{ ...managed("Foo"), hasJar: true }],
+    );
+    assert.equal(removed.status, "再起動待ち");
+    assert.equal(added.status, "再起動待ち");
+});
