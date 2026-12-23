@@ -4,6 +4,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { css } from "styled-system/css";
 import { z } from "zod";
 import { DataTable } from "@/components/data-table";
+import { ExternalLink } from "@/components/external-link";
 import { Section } from "@/components/page";
 import { LoadedView, Note } from "@/components/panel";
 import { callApi } from "@/lib/api";
@@ -82,11 +83,6 @@ const descriptionStyle = css({
     color: "fg.muted",
 });
 
-const linkStyle = css({
-    textDecoration: "underline",
-    textUnderlineOffset: "4px",
-});
-
 function AddPage() {
     const { server } = Route.useParams();
     const { q } = Route.useSearch();
@@ -159,19 +155,11 @@ function AddPage() {
                                     {
                                         header: "配布元",
                                         value: (row) => row.source,
-                                        cell: (row) =>
-                                            row.url ? (
-                                                <a
-                                                    href={row.url}
-                                                    target="_blank"
-                                                    rel="noreferrer"
-                                                    className={linkStyle}
-                                                >
-                                                    {row.source}
-                                                </a>
-                                            ) : (
-                                                row.source
-                                            ),
+                                        cell: (row) => (
+                                            <ExternalLink href={row.url}>
+                                                {row.source}
+                                            </ExternalLink>
+                                        ),
                                     },
                                     {
                                         header: "ダウンロード数",
@@ -214,6 +202,17 @@ function AddPage() {
                                 {
                                     header: "場所",
                                     value: (row) => row.identifier,
+                                    cell: (row) => (
+                                        <ExternalLink
+                                            href={
+                                                row.type === "remote"
+                                                    ? row.identifier
+                                                    : null
+                                            }
+                                        >
+                                            {row.identifier}
+                                        </ExternalLink>
+                                    ),
                                 },
                             ]}
                         />

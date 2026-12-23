@@ -70,6 +70,8 @@ export interface DataTableProps<T> {
     readonly filters?: ReactNode;
     /** 行が少ない表では検索欄を消す */
     readonly searchable?: boolean;
+    /** 開いたときに検索欄へ入れておく語 */
+    readonly initialQuery?: string;
 }
 
 /** 検索と並べ替えのできる表 */
@@ -80,8 +82,9 @@ export function DataTable<T>({
     emptyMessage = "データがありません",
     filters,
     searchable = true,
+    initialQuery = "",
 }: DataTableProps<T>) {
-    const [query, setQuery] = useState("");
+    const [query, setQuery] = useState(initialQuery);
     const [sort, setSort] = useState<{ index: number; desc: boolean }>();
     const visible = selectRows(rows, columns, query, sort);
 

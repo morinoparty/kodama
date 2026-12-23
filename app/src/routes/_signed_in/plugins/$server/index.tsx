@@ -10,6 +10,7 @@ import { SERVER_LABELS, type ServerName, serverSchema } from "@/lib/servers";
 import { staffMiddleware } from "@/lib/staff";
 import { checkUpdates } from "../-api/actions";
 import { fetchLists } from "../-api/lists";
+import { OriginLink } from "../-components/origin-link";
 import { PluginLink } from "../-components/plugin-link";
 import { ServerPage } from "../-components/server-page";
 import { StatusBadge } from "../-components/status-badge";
@@ -94,10 +95,18 @@ const columnsFor = (server: ServerName): Column<PluginRow>[] => [
     },
     {
         header: "リポジトリ",
-        value: (row) => row.origin ?? row.available?.origin,
-        cell: (row) =>
-            row.origin ??
-            (row.available ? `${row.available.origin}（未接続）` : "—"),
+        value: (row) => (row.origin ?? row.available?.origin)?.label,
+        cell: (row) => {
+            const origin = row.origin ?? row.available?.origin;
+            return origin ? (
+                <>
+                    <OriginLink origin={origin} />
+                    {row.origin ? null : "（未接続）"}
+                </>
+            ) : (
+                "—"
+            );
+        },
     },
     {
         header: "操作",

@@ -3,6 +3,7 @@ import { test } from "node:test";
 import {
     availableOf,
     originOf,
+    projectUrl,
     type RepositoryIndex,
     resolveOrigins,
 } from "./origins.ts";
@@ -41,9 +42,11 @@ test("the name in the index is shown, or its host without one", async () => {
             children: [{ index: UTILS }],
         },
     });
-    assert.equal(originOf(origins, managed("Vault")), "mpm:grid");
-    assert.equal(originOf(origins, managed("Utils")), "moripa:utils");
-    assert.equal(originOf(origins, managed("Fishing")), "fishing.example.com");
+    assert.equal(originOf(origins, managed("Vault"))?.label, "mpm:grid");
+    assert.equal(originOf(origins, managed("Utils"))?.label, "moripa:utils");
+    assert.deepEqual(originOf(origins, managed("Fishing"))?.paths, [
+        ["moripa:utils", "fishing.example.com"],
+    ]);
 });
 
 test("the first source and the shallower index win", async () => {
@@ -56,8 +59,8 @@ test("the first source and the shallower index win", async () => {
         [GRID]: { name: "mpm:grid", plugins: plugins("A", "B") },
         [UTILS]: { plugins: plugins("B") },
     });
-    assert.equal(originOf(origins, managed("A")), "mpm");
-    assert.equal(originOf(origins, managed("B")), "mpm:grid");
+    assert.equal(originOf(origins, managed("A"))?.label, "mpm");
+    assert.equal(originOf(origins, managed("B"))?.label, "mpm:grid");
 });
 
 test("unreachable indexes and mismatched records give no origin", async () => {
@@ -77,7 +80,35 @@ test("an unmanaged plugin finds its definition under the name in the index", asy
     });
     assert.deepEqual(availableOf(origins, "vault"), {
         name: "Vault",
-        origin: "mpm:grid",
+        origin: { label: "mpm:grid", url: GRID, paths: [["mpm:grid"]] },
     });
     assert.equal(availableOf(origins, "Other"), undefined);
+});
+
+test("each source links to its project page", () => {
+    assert.equal(
+        projectUrl("MODRINTH", "worldedit"),
+        "https://modrinth.com/project/worldedit",
+    );
+    assert.equal(
+        projectUrl("GITHUB", "morinoparty/mpm"),
+        "https://github.com/morinoparty/mpm",
+    );
+    assert.equal(
+        projectUrl("SPIGOTMC", "1997"),
+        "https://www.spigotmc.org/resources/1997",
+    );
+    assert.equal(projectUrl("LOCAL", "x"), undefined);
+});
+
+test("a repository linked from two sources shows both paths", async () => {
+    const origins = await resolve([MPM, UTILS], {
+        [MPM]: { name: "mpm", children: [{ index: FISHING }] },
+        [UTILS]: { name: "moripa:utils", children: [{ index: FISHING }] },
+        [FISHING]: { name: "moripa:fishing", plugins: plugins("Fishing") },
+    });
+    assert.deepEqual(originOf(origins, managed("Fishing"))?.paths, [
+        ["mpm", "moripa:fishing"],
+        ["moripa:utils", "moripa:fishing"],
+    ]);
 });

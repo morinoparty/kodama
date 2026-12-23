@@ -1,3 +1,5 @@
+import type { Repository } from "./origins";
+
 export interface Installed {
     readonly name: string;
     readonly version: string;
@@ -10,7 +12,7 @@ export interface Installed {
 /** 管理外のプラグインと同じ名前で、MPM のリポジトリに載っている定義 */
 export interface Available {
     readonly name: string;
-    readonly origin?: string;
+    readonly origin?: Repository;
 }
 
 export interface Managed {
@@ -23,8 +25,7 @@ export interface Managed {
         readonly type: string;
         readonly id: string;
     } | null;
-    /** 定義が載っている MPM のリポジトリ。`mpm:grid` や `moripa:utils` */
-    readonly origin?: string;
+    readonly origin?: Repository;
     readonly hasJar?: boolean;
     /** MPM の記録と違う、手で置かれた jar のファイル名 */
     readonly strayJar?: string;
@@ -71,7 +72,7 @@ export interface PluginRow {
     readonly available?: Available;
     readonly isLocked: boolean;
     readonly strayJar?: string;
-    readonly origin?: string;
+    readonly origin?: Repository;
     /** jar が無ければ null */
     readonly current: string | null;
     readonly latest?: string | null;
