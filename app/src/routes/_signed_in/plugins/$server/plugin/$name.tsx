@@ -4,7 +4,7 @@ import {
     Select,
     Timeline,
 } from "@morinoparty/chlorophyll-react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useRouter } from "@tanstack/react-router";
 import { createServerFn } from "@tanstack/react-start";
 import { type ReactNode, useState } from "react";
 import { css } from "styled-system/css";
@@ -149,8 +149,8 @@ function Plugin({
     const record = metadata.ok ? metadata.data : null;
     const website = project?.homepage ?? jar?.website;
     const dependents = dependencies.ok
-        ? (dependencies.data?.reverseDependencies ?? [])
-        : [];
+        ? dependencies.data?.reverseDependencies
+        : undefined;
 
     const facts: readonly (readonly [string, ReactNode])[] = [
         ["いまのバージョン", row?.current],
@@ -329,12 +329,17 @@ function Actions({
 }: {
     readonly server: ServerName;
     readonly plugin: PluginRow;
-    readonly dependents: readonly string[];
+    /** undefined は調べられなかったことを表す */
+    readonly dependents: readonly string[] | undefined;
 }) {
+    const router = useRouter();
     const run =
         (action: "update" | "lock" | "unlock" | "install" | "uninstall") =>
         () =>
-            runPluginAction({ data: { server, name, action } });
+            // 連動する更新は一部だけ失敗することがあるので、失敗しても読み直す
+            runPluginAction({ data: { server, name, action } }).finally(() =>
+                router.invalidate(),
+            );
     const where = `${SERVER_LABELS[server]}の ${name}`;
     const install = status === "未導入" ? "インストール" : "再インストール";
 
@@ -382,9 +387,11 @@ function Actions({
                 danger
                 title={`${name} をアンインストールしますか？`}
                 description={`${where} の jar を消し、MPM の管理からも外します。${
-                    dependents.length > 0
-                        ? `${dependents.join("、")} がこのプラグインを使っています。`
-                        : ""
+                    !dependents
+                        ? "このプラグインを使っているプラグインがあるかは確認できませんでした。"
+                        : dependents.length > 0
+                          ? `${dependents.join("、")} がこのプラグインを使っています。`
+                          : ""
                 }${RESTART}`}
                 success={`${name} をアンインストールしました`}
                 action={run("uninstall")}

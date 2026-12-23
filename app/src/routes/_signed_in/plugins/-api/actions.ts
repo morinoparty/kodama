@@ -58,7 +58,8 @@ export const runPluginAction = createServerFn({ method: "POST" })
             { method: "POST", body, by: context.viewer },
         );
 
-        // 更新系は失敗しても 200 で返り、結果の中に理由が入る
+        // 更新系は失敗しても 200 で返り、結果の中に理由が入る。
+        // skipped は固定中の連動プラグインを意図どおり飛ばしたもので、失敗ではない
         const failed = [result].flat().find(
             (
                 item,
@@ -66,7 +67,10 @@ export const runPluginAction = createServerFn({ method: "POST" })
                 success: false;
                 pluginName: string;
                 errorMessage?: string;
-            } => "success" in item && item.success === false,
+            } =>
+                "success" in item &&
+                item.success === false &&
+                !("skipped" in item && item.skipped),
         );
         if (failed) {
             throw new Error(
