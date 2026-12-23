@@ -1,6 +1,11 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { originOf, type RepositoryIndex, resolveOrigins } from "./origins.ts";
+import {
+    availableOf,
+    originOf,
+    type RepositoryIndex,
+    resolveOrigins,
+} from "./origins.ts";
 
 const MPM = "https://mpm.example.com/paper/index.json";
 const GRID = "https://mpm.example.com/paper/channel/grid/index.json";
@@ -64,4 +69,15 @@ test("unreachable indexes and mismatched records give no origin", async () => {
     });
     assert.equal(originOf(origins, managed("A", "other/A")), undefined);
     assert.equal(originOf(origins, managed("B")), undefined);
+});
+
+test("an unmanaged plugin finds its definition under the name in the index", async () => {
+    const origins = await resolve([GRID], {
+        [GRID]: { name: "mpm:grid", plugins: plugins("Vault") },
+    });
+    assert.deepEqual(availableOf(origins, "vault"), {
+        name: "Vault",
+        origin: "mpm:grid",
+    });
+    assert.equal(availableOf(origins, "Other"), undefined);
 });

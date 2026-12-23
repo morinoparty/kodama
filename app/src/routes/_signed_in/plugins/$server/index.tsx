@@ -15,7 +15,9 @@ import { ServerPage } from "../-components/server-page";
 import { StatusBadge } from "../-components/status-badge";
 import { UpdateAllButton } from "../-components/update-all-button";
 import { useSlow } from "../-components/use-slow";
+import { VersionButton } from "../-components/version-button";
 import { mergePlugins, type PluginRow, type Status } from "../-functions/merge";
+import { managementOf } from "../-functions/versions";
 
 const getPlugins = createServerFn()
     .middleware([staffMiddleware])
@@ -33,15 +35,23 @@ const FILTERS = [
     { value: "pinned", label: "固定中" },
     { value: "attention", label: "要確認" },
     { value: "unmanaged", label: "管理外" },
+    { value: "connectable", label: "つなげる" },
 ] as const;
 
 type Filter = (typeof FILTERS)[number]["value"];
 
-const FILTER_STATUSES: Record<Exclude<Filter, "all">, readonly Status[]> = {
-    update: ["更新あり"],
-    pinned: ["固定中", "ロック中"],
-    attention: ["記録と違う", "再起動待ち", "未導入", "確認失敗"],
-    unmanaged: ["管理外"],
+const inStatus =
+    (...statuses: readonly Status[]) =>
+    (row: PluginRow) =>
+        statuses.includes(row.status);
+
+const FILTER_ROWS: Record<Filter, (row: PluginRow) => boolean> = {
+    all: () => true,
+    update: inStatus("更新あり"),
+    pinned: inStatus("固定中", "ロック中"),
+    attention: inStatus("記録と違う", "再起動待ち", "未導入", "確認失敗"),
+    unmanaged: (row) => !row.managed,
+    connectable: (row) => Boolean(row.available),
 };
 
 const descriptionStyle = css({
@@ -65,6 +75,10 @@ const columnsFor = (server: ServerName): Column<PluginRow>[] => [
         cell: (row) => <StatusBadge status={row.status} />,
     },
     {
+        header: "管理",
+        value: managementOf,
+    },
+    {
         header: "いまのバージョン",
         value: (row) => row.current,
         cell: (row) =>
@@ -80,8 +94,17 @@ const columnsFor = (server: ServerName): Column<PluginRow>[] => [
     },
     {
         header: "リポジトリ",
-        value: (row) => row.origin,
-        cell: (row) => row.origin ?? "—",
+        value: (row) => row.origin ?? row.available?.origin,
+        cell: (row) =>
+            row.origin ??
+            (row.available ? `${row.available.origin}（未接続）` : "—"),
+    },
+    {
+        header: "操作",
+        cell: (row) =>
+            row.available || row.status === "更新あり" ? (
+                <VersionButton server={server} row={row} />
+            ) : null,
     },
     {
         header: "説明",
@@ -144,15 +167,7 @@ function PluginList({ server }: { readonly server: ServerName }) {
                             )}
                         </div>
                         <DataTable
-                            rows={
-                                filter === "all"
-                                    ? rows
-                                    : rows.filter((row) =>
-                                          FILTER_STATUSES[filter].includes(
-                                              row.status,
-                                          ),
-                                      )
-                            }
+                            rows={rows.filter(FILTER_ROWS[filter])}
                             columns={columnsFor(server)}
                             rowKey={(row) => row.name}
                             emptyMessage="該当するプラグインはありません"

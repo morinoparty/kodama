@@ -4,6 +4,13 @@ export interface Installed {
     readonly description?: string | null;
     /** false なら読み込まれているだけで、jar はもう無い */
     readonly hasJar?: boolean;
+    readonly available?: Available;
+}
+
+/** 管理外のプラグインと同じ名前で、MPM のリポジトリに載っている定義 */
+export interface Available {
+    readonly name: string;
+    readonly origin?: string;
 }
 
 export interface Managed {
@@ -16,7 +23,7 @@ export interface Managed {
         readonly type: string;
         readonly id: string;
     } | null;
-    /** 定義が載っている MPM のリポジトリ。`mpm:grid` や `utils/fishing` */
+    /** 定義が載っている MPM のリポジトリ。`mpm:grid` や `moripa:utils` */
     readonly origin?: string;
     readonly hasJar?: boolean;
     /** MPM の記録と違う、手で置かれた jar のファイル名 */
@@ -34,6 +41,8 @@ export interface UpdateCheck {
         readonly targetVersion: string;
         readonly needsUpdate: boolean;
         readonly hasNewerUpstream: boolean;
+        /** mpm.json の指定。返さない古い MPM がある */
+        readonly versionRequirement?: string | null;
     }[];
     readonly errors: readonly {
         readonly name: string;
@@ -56,6 +65,10 @@ export type Status =
 export interface PluginRow {
     readonly name: string;
     readonly status: Status;
+    readonly managed: boolean;
+    /** `latest`、`sync:名前`、`tag:beta`、固定したバージョンなど。分からなければ undefined */
+    readonly requirement?: string;
+    readonly available?: Available;
     readonly isLocked: boolean;
     readonly strayJar?: string;
     readonly origin?: string;
@@ -97,6 +110,8 @@ const managedRow = (
     return {
         name: plugin.name,
         status: status(),
+        managed: true,
+        requirement: check?.versionRequirement ?? undefined,
         isLocked: plugin.isLocked,
         strayJar: plugin.strayJar,
         origin: plugin.origin,
@@ -133,6 +148,8 @@ export const mergePlugins = (
             : {
                   name: jar.name,
                   status: jar.hasJar === false ? "再起動待ち" : "管理外",
+                  managed: false,
+                  available: jar.available,
                   isLocked: false,
                   current: jar.version,
                   description: jar.description,

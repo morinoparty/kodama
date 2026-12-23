@@ -4,6 +4,7 @@ import { segment } from "@/lib/segment";
 import type { ServerName } from "@/lib/servers";
 import type { Installed, Managed } from "../-functions/merge";
 import {
+    availableOf,
     originOf,
     type RepositoryIndex,
     resolveOrigins,
@@ -22,11 +23,11 @@ export const orNull = <T>(promise: Promise<T>): Promise<T | null> =>
         throw error;
     });
 
-const isSame = (a: string | null | undefined, b: string) =>
+export const isSame = (a: string | null | undefined, b: string) =>
     a?.toLowerCase() === b.toLowerCase();
 
 /** plugins フォルダにある jar。削除の予約が済んだものは除く */
-const fetchJars = async (server: ServerName) => {
+export const fetchJars = async (server: ServerName) => {
     const jars = await callApi<
         {
             readonly fileName: string;
@@ -155,7 +156,12 @@ export const fetchLists = async (server: ServerName) => {
         hasJar: disk?.jars.some((jar) => isSame(jar.pluginName, plugin.name)),
     });
     return {
-        installed: installed.map(withDisk),
+        installed: installed.map((plugin) => ({
+            ...withDisk(plugin),
+            available: origins.ok
+                ? availableOf(origins.data, plugin.name)
+                : undefined,
+        })),
         managed: (managed ?? []).map((plugin) => ({
             ...withDisk(plugin),
             origin: origins.ok ? originOf(origins.data, plugin) : undefined,
