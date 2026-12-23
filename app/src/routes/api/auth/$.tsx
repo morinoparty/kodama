@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { getAuth } from "../../../lib/auth";
+import { getAuth } from "@/lib/auth";
 
 // Better Auth のすべてのエンドポイント(/api/auth/*)をこのルートで受ける。
 // OIDC の認可リクエスト・コールバック・セッション取得などがここを通る

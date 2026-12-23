@@ -17,17 +17,20 @@
   リクエストコンテキストの外（モジュールトップレベルなど）では呼べません。
 - ログインが必要なページは `app/src/routes/_signed_in/` 配下に作ってください。
   `_signed_in.tsx` の `server.middleware` が未ログインを弾きます。
-- MineAuth の API を叩くときは `auth.api.getAccessToken({ body: { useAccountCookie: true }, headers })`
-  でアクセストークンを取得してください。失効していれば refresh token で自動更新されます。
+- MineAuth の API は `app/src/lib/api.ts` の `callApi()` で叩きます。ログイン中のユーザーのトークンではなく、
+  サービスアカウントのトークン (`MINEAUTH_SERVICE_TOKEN`) を使います。全プレイヤーの情報を読め、
+  プラグインの更新もできるトークンなので、クライアントへは絶対に渡さないでください。
+- 上流にはサービスアカウントの操作としか残りません。`callApi()` の書き込みには `by: context.viewer` を渡し、
+  誰が操作したかを Worker のログ (`event: "staff-write"`) に残します。
 - ユーザー情報は `/oauth2/userinfo` から取得します。ロール (`roles`) で運営権限を判定します。
-- 共有の secret (例: `MC_API_ASSIGN_TOKEN`) を使うサーバー関数には、`app/src/lib/staff-middleware.ts` の
-  `staffMiddleware` を必ず付けてください。`_signed_in` のルートミドルウェアはページのリクエストにしか効かず、
+- サーバー関数には、`app/src/lib/staff.ts` の `staffMiddleware` を必ず付けてください
+  (付け忘れは `pnpm test` が検出します)。`_signed_in` のルートミドルウェアはページのリクエストにしか効かず、
   サーバー関数の RPC は素通りします。`staffMiddleware` はセッションと、userinfo の `roles` に
   `staff` があるかをサーバー側で確認します。
 
 ## 環境変数・シークレット
 
-- `CLIENT_ID` / `MAIN_SERVER_URL` / `SERVER_URL` / `SERVERS` / `MC_API_URL` は `app/cloudflare.config.ts` の `env` に `bindings.text()` で定義します。
+- `CLIENT_ID` / `MAIN_SERVER_URL` / `SERVER_URL` / `MC_API_URL` は `app/cloudflare.config.ts` の `env` に `bindings.text()` で定義します。
 - `AUTH_SECRET` / `MINEAUTH_SERVICE_TOKEN` / `MC_API_ASSIGN_TOKEN` は Worker secret (`bindings.secret()`) で、文字列として読み出せます。
   本番へは GitHub secrets から `deploy.yml` が `cf deploy --secrets-file` で渡し、ローカルでは `app/.env` から読みます。
   PR preview には本番の secret が引き継がれないため、Worker `kodama` の Previews Base secret に人が一度だけ登録します (README のデプロイ節を参照)。

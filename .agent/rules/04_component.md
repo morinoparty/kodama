@@ -40,7 +40,7 @@ import { Collapsible } from "@ark-ui/react/collapsible";
 ## 配置場所
 
 - **全体で利用するコンポーネント**は `app/src/components/` 配下にフラットに配置してください。
-  - 例: `app/src/components/app-sidebar/index.tsx`
+  - 例: `app/src/components/app-shell/index.tsx`
 - **各ページごとに利用するコンポーネント**は、該当ページの近くに配置してください。
   - 配置場所: `app/src/routes/**/-components/`
   - 例: `app/src/routes/_signed_in/-components/plugin-card/index.tsx`
@@ -49,11 +49,11 @@ import { Collapsible } from "@ark-ui/react/collapsible";
 ## Storybook
 
 - story は `storybook/stories/` 配下に `*.stories.tsx` として置きます。
-  (例: `storybook/stories/components/theme-toggle.stories.tsx`)
+  (例: `storybook/stories/components/tile.stories.tsx`)
 - app のコンポーネントは `@/` エイリアス (= `app/src/`) で参照してください。
 
 ```tsx
-import ThemeToggle from "@/components/theme-toggle";
+import { Tile } from "@/components/tile";
 ```
 
 - 表示に必要な共通の設定 (ブランドパレットの適用、ダミールーター) は

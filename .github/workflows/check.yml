@@ -41,6 +41,9 @@ jobs:
       - name: Biome
         run: pnpm run check:ci
 
+      - name: Test
+        run: pnpm test
+
       # 型チェックは pnpm -r で app / storybook の両方を回す
       - name: Typecheck
         run: pnpm run typecheck

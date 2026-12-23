@@ -54,11 +54,12 @@
 - 開発サーバーの起動: `pnpm run dev` (app / 3000 番ポート)
 - Storybook の起動: `pnpm run dev:storybook` (6006 番ポート)
 - Biome によるチェックと自動修正: `pnpm run check`
+- テスト: `pnpm test` (`*.test.ts`。`node --test` で動かすので、相対パスで `.ts` を付けて import する)
 - 型チェック (全パッケージ): `pnpm run typecheck`
 - ビルド: `pnpm run build` (storybook をビルドして app に同梱) / `pnpm run build:storybook` (storybook のみ)
 - ルート定義の再生成: `pnpm run generate-routes`
 - Workers の型定義の再生成: `pnpm run cf-typegen`
 - Panda の再生成: `pnpm run panda:codegen`
 
-コードを書いた後は必ず `pnpm run check` と `pnpm run typecheck` を実行してください。
+コードを書いた後は必ず `pnpm run check`、`pnpm test`、 `pnpm run typecheck` を実行してください。
 なお、記述後に `pnpm run dev` の実行やデプロイは行わないでください。

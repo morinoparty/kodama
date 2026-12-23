@@ -1,163 +1,155 @@
 import { createFileRoute } from "@tanstack/react-router";
+import { createServerFn } from "@tanstack/react-start";
 import { css } from "styled-system/css";
-import { getUserInfo } from "./-functions/get-user-info";
+import heroSky from "@/assets/hero-sky.webp";
+import { Section } from "@/components/page";
+import { LoadedView, Note, Panel } from "@/components/panel";
+import { PlayerLink } from "@/components/player-link";
+import { Tile, tileGridStyle } from "@/components/tile";
+import { callApi } from "@/lib/api";
+import { settle } from "@/lib/loaded";
+import { SERVER_LABELS, SERVERS } from "@/lib/servers";
+import { staffMiddleware } from "@/lib/staff";
+
+interface OnlinePlayer {
+    readonly id: string;
+    readonly username: string;
+}
+
+const getOnlinePlayers = createServerFn()
+    .middleware([staffMiddleware])
+    .handler(() =>
+        Promise.all(
+            SERVERS.map(async (server) => ({
+                server,
+                players: await settle(
+                    callApi<OnlinePlayer[]>(
+                        server,
+                        "/commons/server/players",
+                        "オンラインのプレイヤーの取得",
+                    ),
+                ),
+            })),
+        ),
+    );
 
 export const Route = createFileRoute("/_signed_in/")({
-    loader: () => getUserInfo(),
+    loader: () => getOnlinePlayers(),
     component: HomePage,
-    // ユーザー情報の取得に失敗しても、画面全体が落ちないようここで受け止める
-    errorComponent: UserInfoErrorPage,
-    // パンくずの段。階層は一致した route の並びから自動で決まるので、
-    // ここでは自分の段だけを名乗る (lib/breadcrumbs.ts を参照)
-    staticData: {
-        breadcrumbs: [{ label: "ホーム" }],
+});
+
+const heroStyle = css({
+    position: "relative",
+    display: "flex",
+    alignItems: "flex-end",
+    minHeight: { base: "260px", md: "400px" },
+    mx: { base: "3", md: "6" },
+    p: { base: "6", md: "12" },
+    borderRadius: { base: "48px", md: "80px" },
+    cornerShape: "superellipse(1.34)",
+    overflow: "hidden",
+    bg: "leaf.600",
+    color: "leaf.50",
+    "& img": {
+        position: "absolute",
+        inset: "0",
+        width: "full",
+        height: "full",
+        objectFit: "cover",
+        opacity: "0.5",
+    },
+    "& h1": {
+        position: "relative",
+        fontSize: { base: "4xl", md: "7xl" },
+        fontWeight: "bold",
+        lineHeight: "1.15",
     },
 });
 
-const pageStyle = css({
+const bodyStyle = css({
     display: "flex",
     flexDirection: "column",
-    gap: "6",
-    maxWidth: "4xl",
-    mx: "auto",
-    px: { base: "4", sm: "6" },
-    py: { base: "8", sm: "12" },
+    gap: "20",
+    px: { base: "5", md: "10", xl: "72px" },
+    pt: { base: "12", md: "72px" },
+    pb: "24",
 });
 
-const headingStyle = css({
-    textStyle: "3xl",
+const serverTitleStyle = css({
+    display: "flex",
+    alignItems: "baseline",
+    justifyContent: "space-between",
+    fontSize: "2xl",
     fontWeight: "bold",
-    color: "fg",
+    color: "leaf.600",
 });
 
-const leadStyle = css({
-    textStyle: "sm",
-    color: "fg.muted",
-    maxWidth: "prose",
-});
-
-const cardStyle = css({
-    display: "flex",
-    flexDirection: "column",
-    gap: "4",
-    p: { base: "5", sm: "6" },
-    borderRadius: "xl",
-    bg: "bg.panel",
-    borderWidth: "1px",
-    borderStyle: "solid",
-    borderColor: "border.subtle",
-    boxShadow: "sm",
-});
-
-const cardLabelStyle = css({
-    textStyle: "xs",
-    fontWeight: "semibold",
-    color: "fg.subtle",
-});
-
-const profileStyle = css({
-    display: "flex",
-    alignItems: "center",
-    flexWrap: "wrap",
-    gap: "4",
-});
-
-const avatarStyle = css({
-    width: "16",
-    height: "16",
-    borderRadius: "lg",
-    flexShrink: "0",
-    bg: "colorPalette.surface",
-});
-
-const userNameStyle = css({
-    textStyle: "xl",
-    fontWeight: "bold",
-    color: "fg",
-});
-
-const roleListStyle = css({
-    display: "flex",
-    flexWrap: "wrap",
-    gap: "2",
-    mt: "2",
-});
-
-const roleStyle = css({
-    px: "2",
-    py: "0.5",
-    borderRadius: "full",
-    textStyle: "xs",
-    fontWeight: "medium",
-    bg: "colorPalette.surface",
-    color: "colorPalette.fg",
-});
-
-const noRoleStyle = css({
-    textStyle: "sm",
-    color: "fg.muted",
-});
+const countStyle = css({ fontFamily: "en", fontSize: "5xl", lineHeight: "1" });
 
 function HomePage() {
-    const userInfo = Route.useLoaderData();
-
+    const servers = Route.useLoaderData();
     return (
-        <div className={pageStyle}>
-            <div>
-                <h1 className={headingStyle}>Kodama</h1>
-                <p className={leadStyle}>
-                    もりのパーティのサーバーを管理するための運営ツールです。
-                    左のメニューから各機能を開いてください。
-                </p>
+        <>
+            <div className={heroStyle}>
+                <img src={heroSky} alt="" />
+                <title>Kodama - もりのパーティ サーバー管理</title>
+                <h1>みんなの住む森を、支える。</h1>
             </div>
-
-            <section className={cardStyle}>
-                <p className={cardLabelStyle}>ログイン中のアカウント</p>
-                <div className={profileStyle}>
-                    <img
-                        src={userInfo.picture}
-                        alt=""
-                        width={64}
-                        height={64}
-                        className={avatarStyle}
-                    />
-                    <div>
-                        <p className={userNameStyle}>
-                            {userInfo.preferred_username}
-                        </p>
-                        {userInfo.roles.length > 0 ? (
-                            <ul className={roleListStyle}>
-                                {userInfo.roles.map((role) => (
-                                    <li key={role} className={roleStyle}>
-                                        {role}
-                                    </li>
-                                ))}
-                            </ul>
-                        ) : (
-                            <p className={noRoleStyle}>ロールなし</p>
-                        )}
+            <div className={bodyStyle}>
+                <Section title="いまあそんでいる人">
+                    <div className={tileGridStyle}>
+                        {servers.map(({ server, players }) => (
+                            <Panel key={server}>
+                                <h3 className={serverTitleStyle}>
+                                    {SERVER_LABELS[server]}
+                                    {players.ok ? (
+                                        <span className={countStyle}>
+                                            {players.data.length}
+                                        </span>
+                                    ) : null}
+                                </h3>
+                                <LoadedView result={players}>
+                                    {(online) =>
+                                        online.length > 0 ? (
+                                            online.map((player) => (
+                                                <PlayerLink
+                                                    key={player.id}
+                                                    uuid={player.id}
+                                                    name={player.username}
+                                                />
+                                            ))
+                                        ) : (
+                                            <Note>いまは誰もいません</Note>
+                                        )
+                                    }
+                                </LoadedView>
+                            </Panel>
+                        ))}
                     </div>
-                </div>
-            </section>
-        </div>
-    );
-}
-
-function UserInfoErrorPage() {
-    return (
-        <div className={pageStyle}>
-            <div>
-                <h1 className={headingStyle}>Kodama</h1>
-                <p className={leadStyle}>
-                    もりのパーティのサーバーを管理するための運営ツールです。
-                </p>
+                </Section>
+                <Section title="できること">
+                    <div className={tileGridStyle}>
+                        <Tile title="プラグイン" to="/plugins">
+                            更新、固定、診断、追加
+                        </Tile>
+                        <Tile title="プレイヤー" to="/players" index={1}>
+                            活動、所持金、土地、投票
+                        </Tile>
+                        <Tile title="チケット" to="/tickets" index={2}>
+                            問い合わせの確認と返信
+                        </Tile>
+                        <Tile title="鉄道" to="/railway" index={3}>
+                            グループ、路線、駅、経路
+                        </Tile>
+                        <Tile title="ショップ" to="/shops" index={4}>
+                            全ショップの在庫と価格
+                        </Tile>
+                        <Tile title="投票とスタンプ" to="/community" index={5}>
+                            投票サイトとスタンプの一覧
+                        </Tile>
+                    </div>
+                </Section>
             </div>
-            <section className={cardStyle}>
-                <p className={cardLabelStyle}>ログイン中のアカウント</p>
-                <p className={noRoleStyle}>
-                    ユーザー情報を取得できませんでした。時間をおいて再読み込みしてください。
-                </p>
-            </section>
-        </div>
+        </>
     );
 }
