@@ -237,9 +237,8 @@ const serverHeadStyle = css({
     display: "flex",
     alignItems: "center",
     justifyContent: "space-between",
-    fontSize: "2xl",
+    fontSize: "lg",
     fontWeight: "bold",
-    color: "leaf.700",
 });
 
 const factsStyle = css({
@@ -269,10 +268,9 @@ const tabListStyle = css({
         py: "2",
         height: "auto",
         borderRadius: "full",
-        bg: "leaf.100",
-        color: "leaf.700",
+        color: "fg.muted",
         fontWeight: "bold",
-        "&[data-selected]": { bg: "leaf.700", color: "leaf.50" },
+        "&[data-selected]": { bg: "leaf.100", color: "leaf.800" },
     },
 });
 

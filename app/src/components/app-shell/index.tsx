@@ -30,9 +30,10 @@ const headerStyle = css({
     alignItems: "center",
     gap: "4",
     px: { base: "5", md: "6" },
-    py: "3",
-    bg: "color-mix(in oklab, {colors.leaf.50} 88%, transparent)",
-    backdropFilter: "blur(12px)",
+    py: "2",
+    borderBottomWidth: "1px",
+    borderColor: "border",
+    bg: "white",
     color: "leaf.600",
 });
 
@@ -46,26 +47,23 @@ const logoStyle = css({
     fontWeight: "bold",
     letterSpacing: "-0.05em",
     "& img": {
-        width: "10",
-        height: "10",
-        transition: "scale 0.5s cubic-bezier(0.16, 1, 0.3, 1)",
+        width: "8",
+        height: "8",
     },
-    "&:hover img": { scale: "1.1" },
 });
 
 const navStyle = css({ display: { base: "none", lg: "flex" }, gap: "1" });
 
 const navLinkStyle = css({
-    px: "4",
-    py: "2",
+    px: "3",
+    py: "1.5",
     borderRadius: "full",
     textStyle: "sm",
     fontWeight: "bold",
     whiteSpace: "nowrap",
-    color: "leaf.700",
-    transition: "background-color 0.3s",
-    _hover: { bg: "leaf.100" },
-    "&[data-status=active]": { bg: "leaf.100" },
+    color: "fg.muted",
+    _hover: { bg: "leaf.50" },
+    "&[data-status=active]": { bg: "leaf.100", color: "leaf.800" },
 });
 
 const endStyle = css({
@@ -79,8 +77,6 @@ const endStyle = css({
 const avatarButtonStyle = css({
     borderRadius: "full",
     cursor: "pointer",
-    transition: "scale 0.5s cubic-bezier(0.16, 1, 0.3, 1)",
-    _hover: { scale: "1.1" },
 });
 
 const menuButtonStyle = css({
@@ -88,17 +84,13 @@ const menuButtonStyle = css({
     borderRadius: "full",
 });
 
-const drawerStyle = css({ bg: "leaf.600", color: "leaf.50" });
-
 const drawerNavStyle = css({
     display: "flex",
     flexDirection: "column",
-    gap: "5",
-    px: "6",
-    py: "8",
-    fontSize: "3xl",
+    gap: "4",
+    p: "6",
+    fontSize: "lg",
     fontWeight: "bold",
-    letterSpacing: "-0.05em",
 });
 
 const signOut = async () => {
@@ -192,10 +184,7 @@ export function AppShell({
                         <Portal>
                             <Drawer.Backdrop />
                             <Drawer.Positioner>
-                                <Drawer.Content
-                                    className={drawerStyle}
-                                    aria-label="メニュー"
-                                >
+                                <Drawer.Content aria-label="メニュー">
                                     <Drawer.CloseTrigger aria-label="メニューを閉じる" />
                                     <nav
                                         aria-label="メイン"

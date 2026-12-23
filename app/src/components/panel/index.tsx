@@ -6,14 +6,15 @@ const panelStyle = css({
     display: "flex",
     flexDirection: "column",
     gap: "4",
-    p: { base: "5", md: "8" },
-    borderRadius: "36px",
-    cornerShape: "superellipse(1.34)",
-    bg: "leaf.100",
+    p: { base: "4", md: "6" },
+    borderWidth: "1px",
+    borderColor: "border",
+    borderRadius: "xl",
+    bg: "white",
     minWidth: "0",
 });
 
-/** 薄緑の大きな面。フォームやひとまとまりの情報を載せる */
+/** 罫線で囲んだ白い面。フォームやひとまとまりの情報を載せる */
 export function Panel({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
     return <div {...props} className={cx(panelStyle, className)} />;
 }

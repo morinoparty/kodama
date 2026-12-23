@@ -106,7 +106,7 @@ const factsStyle = css({
         lg: "minmax(0, 1fr)",
     },
     gap: "5",
-    "& dt": { textStyle: "sm", fontWeight: "bold", color: "leaf.700" },
+    "& dt": { textStyle: "sm", color: "fg.muted" },
     "& dd": { mt: "1", overflowWrap: "anywhere" },
 });
 
@@ -138,7 +138,7 @@ const authorStyle = css({
     },
 });
 
-const textareaStyle = css({ bg: "white", borderRadius: "20px" });
+const textareaStyle = css({ bg: "white" });
 
 function TicketPage() {
     const { ticket, comments } = Route.useLoaderData();
