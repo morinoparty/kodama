@@ -8,7 +8,8 @@ import appCss from "@/style/app.css?url";
 
 // 欧文は Satoshi、和文は源柔ゴシック。Storybook の preview-head.html にも同じものを書く
 const SATOSHI = "https://api.fontshare.com/v2/css?f[]=satoshi@1&display=swap";
-const FONT_BASE = "https://shogo82148.github.io/genjyuugothic-subsets";
+// app/public/fonts に同梱した subset
+const GENJYUU = "/fonts/genjyuu-gothic-lp";
 
 const minecraftConfig = {
     avatarUrl: (id: string) =>
@@ -41,7 +42,7 @@ export const Route = createRootRoute({
             { rel: "stylesheet", href: SATOSHI },
             ...["Medium", "Bold"].map((weight) => ({
                 rel: "stylesheet",
-                href: `${FONT_BASE}/GenJyuuGothicL-P-${weight}/GenJyuuGothicL-P-${weight}.css`,
+                href: `${GENJYUU}/${weight}/GenJyuuGothicL-P-${weight}.css`,
             })),
         ],
     }),
