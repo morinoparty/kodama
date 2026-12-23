@@ -17,6 +17,8 @@ export interface RepositoryIndex {
 }
 
 interface Origin {
+    /** index に載っている名前。MPM に渡すときは、この表記でないと見つからない */
+    readonly name: string;
     readonly label: string;
     readonly repositories: readonly string[];
 }
@@ -62,6 +64,7 @@ export const resolveOrigins = async (
                     )) {
                         if (found.has(name)) continue;
                         found.set(name, {
+                            name,
                             label: labelOf(node, indexes[i]),
                             repositories: (plugin.repositories ?? []).map(
                                 repositoryKey,
@@ -111,4 +114,16 @@ export const originOf = (
         origin.repositories.includes(repositoryKey(plugin.repository))
         ? origin.label
         : undefined;
+};
+
+/** 管理外のプラグインと同じ名前の定義。MPM の adopt と同じく、大文字小文字は区別しない */
+export const availableOf = (
+    origins: ReadonlyMap<string, Origin>,
+    pluginName: string,
+) => {
+    const key = pluginName.toLowerCase();
+    const origin = [...origins.values()].find(
+        ({ name }) => name.toLowerCase() === key,
+    );
+    return origin && { name: origin.name, origin: origin.label };
 };
