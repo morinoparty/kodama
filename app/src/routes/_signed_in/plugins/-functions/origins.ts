@@ -22,6 +22,8 @@ export interface Repository {
     readonly label: string;
     /** index.json の場所 */
     readonly url: string;
+    /** 設定にあるリポジトリからここまでの名前の並び。複数の設定からたどれることがある */
+    readonly paths: readonly (readonly string[])[];
 }
 
 interface Origin extends Repository {
@@ -57,22 +59,26 @@ export const resolveOrigins = async (
 ): Promise<Map<string, Origin>> => {
     const graphs = await Promise.all(
         roots.map(async (root) => {
-            const found = new Map<string, Origin>();
+            const found = new Map<string, Omit<Origin, "paths">>();
+            const paths = new Map<string, readonly string[]>();
             const seen = new Set([root]);
-            let level = [root];
+            let level = [{ url: root, parents: [] as readonly string[] }];
             for (let depth = 0; level.length > 0; depth++) {
                 const indexes = await Promise.all(
-                    level.map((url) => load(url)),
+                    level.map(({ url }) => load(url)),
                 );
                 const next: typeof level = [];
-                for (const [i, node] of level.entries()) {
+                for (const [i, { url: node, parents }] of level.entries()) {
+                    const label = labelOf(node, indexes[i]);
+                    const path = [...parents, label];
+                    paths.set(node, path);
                     for (const [name, plugin] of Object.entries(
                         indexes[i]?.plugins ?? {},
                     )) {
                         if (found.has(name)) continue;
                         found.set(name, {
                             name,
-                            label: labelOf(node, indexes[i]),
+                            label,
                             url: node,
                             repositories: (plugin.repositories ?? []).map(
                                 repositoryKey,
@@ -90,16 +96,29 @@ export const resolveOrigins = async (
                             continue;
                         }
                         seen.add(url);
-                        next.push(url);
+                        next.push({ url, parents: path });
                     }
                 }
                 level = next;
             }
-            return found;
+            return { found, paths };
         }),
     );
     // Map は後から入れた値が勝つので、優先順の低いほうから重ねる
-    return new Map(graphs.reverse().flatMap((graph) => [...graph]));
+    return new Map(
+        [...graphs].reverse().flatMap(({ found }) =>
+            [...found].map(([name, origin]): [string, Origin] => [
+                name,
+                {
+                    ...origin,
+                    paths: graphs.flatMap(({ paths }) => {
+                        const path = paths.get(origin.url);
+                        return path ? [path] : [];
+                    }),
+                },
+            ]),
+        ),
+    );
 };
 
 /**
@@ -120,7 +139,7 @@ export const originOf = (
     return origin &&
         plugin.repository &&
         origin.repositories.includes(repositoryKey(plugin.repository))
-        ? { label: origin.label, url: origin.url }
+        ? { label: origin.label, url: origin.url, paths: origin.paths }
         : undefined;
 };
 
@@ -136,7 +155,11 @@ export const availableOf = (
     return (
         origin && {
             name: origin.name,
-            origin: { label: origin.label, url: origin.url },
+            origin: {
+                label: origin.label,
+                url: origin.url,
+                paths: origin.paths,
+            },
         }
     );
 };

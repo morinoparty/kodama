@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { ComponentProps } from "react";
 import { css } from "styled-system/css";
 
 const linkStyle = css({
@@ -10,12 +10,18 @@ const linkStyle = css({
 export function ExternalLink({
     href,
     children,
-}: {
+    ...props
+}: Omit<ComponentProps<"a">, "href" | "className"> & {
     readonly href: string | null | undefined;
-    readonly children: ReactNode;
 }) {
     return href ? (
-        <a href={href} target="_blank" rel="noreferrer" className={linkStyle}>
+        <a
+            {...props}
+            href={href}
+            target="_blank"
+            rel="noreferrer"
+            className={linkStyle}
+        >
             {children}
         </a>
     ) : (

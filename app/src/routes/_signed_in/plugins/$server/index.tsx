@@ -3,7 +3,6 @@ import { createServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { css } from "styled-system/css";
 import { type Column, DataTable } from "@/components/data-table";
-import { ExternalLink } from "@/components/external-link";
 import { PillFilter } from "@/components/page";
 import { LoadedView, Note } from "@/components/panel";
 import { settle } from "@/lib/loaded";
@@ -11,6 +10,7 @@ import { SERVER_LABELS, type ServerName, serverSchema } from "@/lib/servers";
 import { staffMiddleware } from "@/lib/staff";
 import { checkUpdates } from "../-api/actions";
 import { fetchLists } from "../-api/lists";
+import { OriginLink } from "../-components/origin-link";
 import { PluginLink } from "../-components/plugin-link";
 import { ServerPage } from "../-components/server-page";
 import { StatusBadge } from "../-components/status-badge";
@@ -100,9 +100,7 @@ const columnsFor = (server: ServerName): Column<PluginRow>[] => [
             const origin = row.origin ?? row.available?.origin;
             return origin ? (
                 <>
-                    <ExternalLink href={origin.url}>
-                        {origin.label}
-                    </ExternalLink>
+                    <OriginLink origin={origin} />
                     {row.origin ? null : "（未接続）"}
                 </>
             ) : (

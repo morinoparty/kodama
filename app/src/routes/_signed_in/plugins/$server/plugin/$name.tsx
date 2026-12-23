@@ -17,6 +17,7 @@ import { staffMiddleware } from "@/lib/staff";
 import { checkUpdates, runPluginAction } from "../../-api/actions";
 import { fetchLists, orNull } from "../../-api/lists";
 import { AddForm } from "../../-components/add-form";
+import { OriginLink } from "../../-components/origin-link";
 import { PluginLinks } from "../../-components/plugin-link";
 import { ServerPage } from "../../-components/server-page";
 import { StatusBadge } from "../../-components/status-badge";
@@ -166,11 +167,7 @@ function Plugin({
         ["作者", jar?.authors?.join("、")],
         [
             "リポジトリ",
-            origin ? (
-                <ExternalLink key="origin" href={origin.url}>
-                    {origin.label}
-                </ExternalLink>
-            ) : null,
+            origin ? <OriginLink key="origin" origin={origin} /> : null,
         ],
         [
             "配布元",
