@@ -28,6 +28,12 @@ import { Route as Signed_inPluginsServerAddRouteImport } from './routes/_signed_
 import { Route as Signed_inPluginsServerDoctorRouteImport } from './routes/_signed_in/plugins/$server/doctor'
 import { Route as Signed_inPluginsServerJarsRouteImport } from './routes/_signed_in/plugins/$server/jars'
 import { Route as Signed_inPluginsServerJobsRouteImport } from './routes/_signed_in/plugins/$server/jobs'
+import { Route as Signed_inRailwayGroupIndexRouteImport } from './routes/_signed_in/railway/group/index'
+import { Route as Signed_inRailwayGroupIdRouteImport } from './routes/_signed_in/railway/group/$id'
+import { Route as Signed_inRailwayRailwayIndexRouteImport } from './routes/_signed_in/railway/railway/index'
+import { Route as Signed_inRailwayRailwayIdRouteImport } from './routes/_signed_in/railway/railway/$id'
+import { Route as Signed_inRailwayStationIndexRouteImport } from './routes/_signed_in/railway/station/index'
+import { Route as Signed_inRailwayStationIdRouteImport } from './routes/_signed_in/railway/station/$id'
 import { Route as Signed_inPluginsServerPluginNameRouteImport } from './routes/_signed_in/plugins/$server/plugin/$name'
 
 const Signed_inRoute = Signed_inRouteImport.update({
@@ -130,6 +136,41 @@ const Signed_inPluginsServerJobsRoute =
     path: '/jobs',
     getParentRoute: () => Signed_inPluginsServerRoute,
   } as any)
+const Signed_inRailwayGroupIndexRoute =
+  Signed_inRailwayGroupIndexRouteImport.update({
+    id: '/railway/group/',
+    path: '/railway/group/',
+    getParentRoute: () => Signed_inRoute,
+  } as any)
+const Signed_inRailwayGroupIdRoute = Signed_inRailwayGroupIdRouteImport.update({
+  id: '/railway/group/$id',
+  path: '/railway/group/$id',
+  getParentRoute: () => Signed_inRoute,
+} as any)
+const Signed_inRailwayRailwayIndexRoute =
+  Signed_inRailwayRailwayIndexRouteImport.update({
+    id: '/railway/railway/',
+    path: '/railway/railway/',
+    getParentRoute: () => Signed_inRoute,
+  } as any)
+const Signed_inRailwayRailwayIdRoute =
+  Signed_inRailwayRailwayIdRouteImport.update({
+    id: '/railway/railway/$id',
+    path: '/railway/railway/$id',
+    getParentRoute: () => Signed_inRoute,
+  } as any)
+const Signed_inRailwayStationIndexRoute =
+  Signed_inRailwayStationIndexRouteImport.update({
+    id: '/railway/station/',
+    path: '/railway/station/',
+    getParentRoute: () => Signed_inRoute,
+  } as any)
+const Signed_inRailwayStationIdRoute =
+  Signed_inRailwayStationIdRouteImport.update({
+    id: '/railway/station/$id',
+    path: '/railway/station/$id',
+    getParentRoute: () => Signed_inRoute,
+  } as any)
 const Signed_inPluginsServerPluginNameRoute =
   Signed_inPluginsServerPluginNameRouteImport.update({
     id: '/plugin/$name',
@@ -155,7 +196,13 @@ export interface FileRoutesByFullPath {
   '/plugins/$server/doctor': typeof Signed_inPluginsServerDoctorRoute
   '/plugins/$server/jars': typeof Signed_inPluginsServerJarsRoute
   '/plugins/$server/jobs': typeof Signed_inPluginsServerJobsRoute
+  '/railway/group/$id': typeof Signed_inRailwayGroupIdRoute
+  '/railway/railway/$id': typeof Signed_inRailwayRailwayIdRoute
+  '/railway/station/$id': typeof Signed_inRailwayStationIdRoute
   '/plugins/$server/': typeof Signed_inPluginsServerIndexRoute
+  '/railway/group/': typeof Signed_inRailwayGroupIndexRoute
+  '/railway/railway/': typeof Signed_inRailwayRailwayIndexRoute
+  '/railway/station/': typeof Signed_inRailwayStationIndexRoute
   '/plugins/$server/plugin/$name': typeof Signed_inPluginsServerPluginNameRoute
 }
 export interface FileRoutesByTo {
@@ -175,7 +222,13 @@ export interface FileRoutesByTo {
   '/plugins/$server/doctor': typeof Signed_inPluginsServerDoctorRoute
   '/plugins/$server/jars': typeof Signed_inPluginsServerJarsRoute
   '/plugins/$server/jobs': typeof Signed_inPluginsServerJobsRoute
+  '/railway/group/$id': typeof Signed_inRailwayGroupIdRoute
+  '/railway/railway/$id': typeof Signed_inRailwayRailwayIdRoute
+  '/railway/station/$id': typeof Signed_inRailwayStationIdRoute
   '/plugins/$server': typeof Signed_inPluginsServerIndexRoute
+  '/railway/group': typeof Signed_inRailwayGroupIndexRoute
+  '/railway/railway': typeof Signed_inRailwayRailwayIndexRoute
+  '/railway/station': typeof Signed_inRailwayStationIndexRoute
   '/plugins/$server/plugin/$name': typeof Signed_inPluginsServerPluginNameRoute
 }
 export interface FileRoutesById {
@@ -198,7 +251,13 @@ export interface FileRoutesById {
   '/_signed_in/plugins/$server/doctor': typeof Signed_inPluginsServerDoctorRoute
   '/_signed_in/plugins/$server/jars': typeof Signed_inPluginsServerJarsRoute
   '/_signed_in/plugins/$server/jobs': typeof Signed_inPluginsServerJobsRoute
+  '/_signed_in/railway/group/$id': typeof Signed_inRailwayGroupIdRoute
+  '/_signed_in/railway/railway/$id': typeof Signed_inRailwayRailwayIdRoute
+  '/_signed_in/railway/station/$id': typeof Signed_inRailwayStationIdRoute
   '/_signed_in/plugins/$server/': typeof Signed_inPluginsServerIndexRoute
+  '/_signed_in/railway/group/': typeof Signed_inRailwayGroupIndexRoute
+  '/_signed_in/railway/railway/': typeof Signed_inRailwayRailwayIndexRoute
+  '/_signed_in/railway/station/': typeof Signed_inRailwayStationIndexRoute
   '/_signed_in/plugins/$server/plugin/$name': typeof Signed_inPluginsServerPluginNameRoute
 }
 export interface FileRouteTypes {
@@ -221,7 +280,13 @@ export interface FileRouteTypes {
     | '/plugins/$server/doctor'
     | '/plugins/$server/jars'
     | '/plugins/$server/jobs'
+    | '/railway/group/$id'
+    | '/railway/railway/$id'
+    | '/railway/station/$id'
     | '/plugins/$server/'
+    | '/railway/group/'
+    | '/railway/railway/'
+    | '/railway/station/'
     | '/plugins/$server/plugin/$name'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -241,7 +306,13 @@ export interface FileRouteTypes {
     | '/plugins/$server/doctor'
     | '/plugins/$server/jars'
     | '/plugins/$server/jobs'
+    | '/railway/group/$id'
+    | '/railway/railway/$id'
+    | '/railway/station/$id'
     | '/plugins/$server'
+    | '/railway/group'
+    | '/railway/railway'
+    | '/railway/station'
     | '/plugins/$server/plugin/$name'
   id:
     | '__root__'
@@ -263,7 +334,13 @@ export interface FileRouteTypes {
     | '/_signed_in/plugins/$server/doctor'
     | '/_signed_in/plugins/$server/jars'
     | '/_signed_in/plugins/$server/jobs'
+    | '/_signed_in/railway/group/$id'
+    | '/_signed_in/railway/railway/$id'
+    | '/_signed_in/railway/station/$id'
     | '/_signed_in/plugins/$server/'
+    | '/_signed_in/railway/group/'
+    | '/_signed_in/railway/railway/'
+    | '/_signed_in/railway/station/'
     | '/_signed_in/plugins/$server/plugin/$name'
   fileRoutesById: FileRoutesById
 }
@@ -408,6 +485,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Signed_inPluginsServerJobsRouteImport
       parentRoute: typeof Signed_inPluginsServerRoute
     }
+    '/_signed_in/railway/group/': {
+      id: '/_signed_in/railway/group/'
+      path: '/railway/group'
+      fullPath: '/railway/group/'
+      preLoaderRoute: typeof Signed_inRailwayGroupIndexRouteImport
+      parentRoute: typeof Signed_inRoute
+    }
+    '/_signed_in/railway/group/$id': {
+      id: '/_signed_in/railway/group/$id'
+      path: '/railway/group/$id'
+      fullPath: '/railway/group/$id'
+      preLoaderRoute: typeof Signed_inRailwayGroupIdRouteImport
+      parentRoute: typeof Signed_inRoute
+    }
+    '/_signed_in/railway/railway/': {
+      id: '/_signed_in/railway/railway/'
+      path: '/railway/railway'
+      fullPath: '/railway/railway/'
+      preLoaderRoute: typeof Signed_inRailwayRailwayIndexRouteImport
+      parentRoute: typeof Signed_inRoute
+    }
+    '/_signed_in/railway/railway/$id': {
+      id: '/_signed_in/railway/railway/$id'
+      path: '/railway/railway/$id'
+      fullPath: '/railway/railway/$id'
+      preLoaderRoute: typeof Signed_inRailwayRailwayIdRouteImport
+      parentRoute: typeof Signed_inRoute
+    }
+    '/_signed_in/railway/station/': {
+      id: '/_signed_in/railway/station/'
+      path: '/railway/station'
+      fullPath: '/railway/station/'
+      preLoaderRoute: typeof Signed_inRailwayStationIndexRouteImport
+      parentRoute: typeof Signed_inRoute
+    }
+    '/_signed_in/railway/station/$id': {
+      id: '/_signed_in/railway/station/$id'
+      path: '/railway/station/$id'
+      fullPath: '/railway/station/$id'
+      preLoaderRoute: typeof Signed_inRailwayStationIdRouteImport
+      parentRoute: typeof Signed_inRoute
+    }
     '/_signed_in/plugins/$server/plugin/$name': {
       id: '/_signed_in/plugins/$server/plugin/$name'
       path: '/plugin/$name'
@@ -455,6 +574,12 @@ interface Signed_inRouteChildren {
   Signed_inRailwayIndexRoute: typeof Signed_inRailwayIndexRoute
   Signed_inShopsIndexRoute: typeof Signed_inShopsIndexRoute
   Signed_inTicketsIndexRoute: typeof Signed_inTicketsIndexRoute
+  Signed_inRailwayGroupIdRoute: typeof Signed_inRailwayGroupIdRoute
+  Signed_inRailwayRailwayIdRoute: typeof Signed_inRailwayRailwayIdRoute
+  Signed_inRailwayStationIdRoute: typeof Signed_inRailwayStationIdRoute
+  Signed_inRailwayGroupIndexRoute: typeof Signed_inRailwayGroupIndexRoute
+  Signed_inRailwayRailwayIndexRoute: typeof Signed_inRailwayRailwayIndexRoute
+  Signed_inRailwayStationIndexRoute: typeof Signed_inRailwayStationIndexRoute
 }
 
 const Signed_inRouteChildren: Signed_inRouteChildren = {
@@ -469,6 +594,12 @@ const Signed_inRouteChildren: Signed_inRouteChildren = {
   Signed_inRailwayIndexRoute: Signed_inRailwayIndexRoute,
   Signed_inShopsIndexRoute: Signed_inShopsIndexRoute,
   Signed_inTicketsIndexRoute: Signed_inTicketsIndexRoute,
+  Signed_inRailwayGroupIdRoute: Signed_inRailwayGroupIdRoute,
+  Signed_inRailwayRailwayIdRoute: Signed_inRailwayRailwayIdRoute,
+  Signed_inRailwayStationIdRoute: Signed_inRailwayStationIdRoute,
+  Signed_inRailwayGroupIndexRoute: Signed_inRailwayGroupIndexRoute,
+  Signed_inRailwayRailwayIndexRoute: Signed_inRailwayRailwayIndexRoute,
+  Signed_inRailwayStationIndexRoute: Signed_inRailwayStationIndexRoute,
 }
 
 const Signed_inRouteWithChildren = Signed_inRoute._addFileChildren(
