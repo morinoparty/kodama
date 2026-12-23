@@ -79,6 +79,11 @@ const columnsFor = (server: ServerName): Column<PluginRow>[] => [
                 : (row.latest ?? "—"),
     },
     {
+        header: "リポジトリ",
+        value: (row) => row.origin,
+        cell: (row) => row.origin ?? "—",
+    },
+    {
         header: "説明",
         value: (row) => row.description,
         cell: (row) => (

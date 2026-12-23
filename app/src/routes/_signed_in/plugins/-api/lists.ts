@@ -1,7 +1,13 @@
 import { ApiError, callApi } from "@/lib/api";
+import { settle } from "@/lib/loaded";
 import { segment } from "@/lib/segment";
 import type { ServerName } from "@/lib/servers";
 import type { Installed, Managed } from "../-functions/merge";
+import {
+    originOf,
+    type RepositoryIndex,
+    resolveOrigins,
+} from "../-functions/origins";
 
 export interface InstalledPlugin extends Installed {
     readonly authors?: string[] | null;
@@ -94,9 +100,35 @@ export const assertNoStrayJar = async (server: ServerName, name?: string) => {
     }
 };
 
+/** 公開されている index.json を読む。第三者のサイトも含むので、トークンは送らない */
+const loadIndex = async (url: string): Promise<RepositoryIndex | null> => {
+    try {
+        const response = await fetch(url, {
+            signal: AbortSignal.timeout(5000),
+            redirect: "manual",
+            cf: { cacheEverything: true, cacheTtl: 600 },
+        });
+        return response.ok ? await response.json() : null;
+    } catch {
+        return null;
+    }
+};
+
+const fetchOrigins = async (server: ServerName) => {
+    const repositories = await callApi<
+        { readonly type: string; readonly identifier: string }[]
+    >(server, "/plugins/mpm/repositories", "リポジトリの取得");
+    return resolveOrigins(
+        repositories
+            .filter(({ type }) => type === "remote")
+            .map(({ identifier }) => identifier),
+        loadIndex,
+    );
+};
+
 /** 導入済みの一覧と MPM の一覧。MPM が入っていないサーバーでは全部が管理外になる */
 export const fetchLists = async (server: ServerName) => {
-    const [installed, managed, disk] = await Promise.all([
+    const [installed, managed, disk, origins] = await Promise.all([
         callApi<InstalledPlugin[]>(
             server,
             "/commons/server/plugins",
@@ -115,6 +147,8 @@ export const fetchLists = async (server: ServerName) => {
                 strays: await findStrayJars(server, jars),
             })),
         ),
+        // 補足の情報なので、取れなくても一覧は出す
+        settle(fetchOrigins(server)),
     ]);
     const withDisk = <T extends { readonly name: string }>(plugin: T) => ({
         ...plugin,
@@ -124,6 +158,7 @@ export const fetchLists = async (server: ServerName) => {
         installed: installed.map(withDisk),
         managed: (managed ?? []).map((plugin) => ({
             ...withDisk(plugin),
+            origin: origins.ok ? originOf(origins.data, plugin) : undefined,
             strayJar: disk?.strays.find((stray) =>
                 isSame(stray.name, plugin.name),
             )?.fileName,

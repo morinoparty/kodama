@@ -12,6 +12,12 @@ export interface Managed {
     readonly latestVersion?: string | null;
     readonly isLocked: boolean;
     readonly description?: string | null;
+    readonly repository?: {
+        readonly type: string;
+        readonly id: string;
+    } | null;
+    /** 定義が載っている MPM のリポジトリ。`mpm:grid` や `utils/fishing` */
+    readonly origin?: string;
     readonly hasJar?: boolean;
     /** MPM の記録と違う、手で置かれた jar のファイル名 */
     readonly strayJar?: string;
@@ -52,6 +58,7 @@ export interface PluginRow {
     readonly status: Status;
     readonly isLocked: boolean;
     readonly strayJar?: string;
+    readonly origin?: string;
     /** jar が無ければ null */
     readonly current: string | null;
     readonly latest?: string | null;
@@ -92,6 +99,7 @@ const managedRow = (
         status: status(),
         isLocked: plugin.isLocked,
         strayJar: plugin.strayJar,
+        origin: plugin.origin,
         // jar が名乗る値は表記が違い (`1.7.3-b131` など) 最新と見比べられないので、MPM の記録を出す
         // 手で置かれた jar のときだけは、記録のほうが間違っている
         current: plugin.strayJar
