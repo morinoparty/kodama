@@ -25,3 +25,7 @@ export const formatMinutes = (minutes: number) => {
 
 export const formatPoint = (point: { x: number; y: number; z: number }) =>
     [point.x, point.y, point.z].map((v) => Math.round(v)).join(", ");
+
+/** `<gold>名前</gold>` のような MiniMessage の装飾を外す */
+export const plainText = (text: string) =>
+    text.replace(/<[!/]?[a-z_#][^<>]*>/gi, "").trim();
