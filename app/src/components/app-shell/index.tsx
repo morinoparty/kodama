@@ -55,9 +55,11 @@ const logoStyle = css({
 const navStyle = css({ display: { base: "none", lg: "flex" }, gap: "1" });
 
 const navLinkStyle = css({
-    px: "4",
+    minWidth: "28",
+    px: "2",
     py: "2",
     borderRadius: "full",
+    textAlign: "center",
     textStyle: "sm",
     fontWeight: "bold",
     whiteSpace: "nowrap",
