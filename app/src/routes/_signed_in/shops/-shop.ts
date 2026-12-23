@@ -1,4 +1,4 @@
-import { formatNumber } from "@/lib/format";
+import { formatNumber, plainText } from "@/lib/format";
 
 /** QuickShop の API が返すショップ */
 export interface ApiShop {
@@ -29,10 +29,6 @@ export interface ApiShop {
     };
 }
 
-/** `<gold>名前</gold>` のような MiniMessage の装飾を外す */
-const plain = (text: string) =>
-    text.replace(/<[!/]?[a-z_#][^<>]*>/gi, "").trim();
-
 /** 画面に出す項目だけを抜き出す */
 export const toShop = ({ item, ...shop }: ApiShop) => ({
     id: shop.shopId,
@@ -46,7 +42,7 @@ export const toShop = ({ item, ...shop }: ApiShop) => ({
     y: shop.location.y,
     z: shop.location.z,
     material: item.type.name.toLowerCase().replaceAll("_", " "),
-    name: plain(item.meta.displayName.text),
+    name: plainText(item.meta.displayName.text),
     enchantments: Object.entries(item.meta.enchantment)
         .map(([name, level]) => `${name.replaceAll("_", " ")} ${level}`)
         .join(", "),
@@ -55,7 +51,7 @@ export const toShop = ({ item, ...shop }: ApiShop) => ({
 export type Shop = ReturnType<typeof toShop>;
 
 export const toLore = (shop: ApiShop) =>
-    shop.item.lore.map((line) => plain(line.text)).join("\n");
+    shop.item.lore.map((line) => plainText(line.text)).join("\n");
 
 export const MODE_LABELS = { SELL: "販売", BUY: "買取" } as const;
 
