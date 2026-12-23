@@ -20,6 +20,12 @@ import { Route as Signed_inShopsIndexRouteImport } from './routes/_signed_in/sho
 import { Route as Signed_inTicketsIndexRouteImport } from './routes/_signed_in/tickets/index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as AuthSignInIndexRouteImport } from './routes/auth/sign-in/index'
+import { Route as Signed_inRailwayGroupIndexRouteImport } from './routes/_signed_in/railway/group/index'
+import { Route as Signed_inRailwayGroupIdRouteImport } from './routes/_signed_in/railway/group/$id'
+import { Route as Signed_inRailwayRailwayIndexRouteImport } from './routes/_signed_in/railway/railway/index'
+import { Route as Signed_inRailwayRailwayIdRouteImport } from './routes/_signed_in/railway/railway/$id'
+import { Route as Signed_inRailwayStationIndexRouteImport } from './routes/_signed_in/railway/station/index'
+import { Route as Signed_inRailwayStationIdRouteImport } from './routes/_signed_in/railway/station/$id'
 
 const Signed_inRoute = Signed_inRouteImport.update({
   id: '/_signed_in',
@@ -75,6 +81,41 @@ const AuthSignInIndexRoute = AuthSignInIndexRouteImport.update({
   path: '/auth/sign-in/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const Signed_inRailwayGroupIndexRoute =
+  Signed_inRailwayGroupIndexRouteImport.update({
+    id: '/railway/group/',
+    path: '/railway/group/',
+    getParentRoute: () => Signed_inRoute,
+  } as any)
+const Signed_inRailwayGroupIdRoute = Signed_inRailwayGroupIdRouteImport.update({
+  id: '/railway/group/$id',
+  path: '/railway/group/$id',
+  getParentRoute: () => Signed_inRoute,
+} as any)
+const Signed_inRailwayRailwayIndexRoute =
+  Signed_inRailwayRailwayIndexRouteImport.update({
+    id: '/railway/railway/',
+    path: '/railway/railway/',
+    getParentRoute: () => Signed_inRoute,
+  } as any)
+const Signed_inRailwayRailwayIdRoute =
+  Signed_inRailwayRailwayIdRouteImport.update({
+    id: '/railway/railway/$id',
+    path: '/railway/railway/$id',
+    getParentRoute: () => Signed_inRoute,
+  } as any)
+const Signed_inRailwayStationIndexRoute =
+  Signed_inRailwayStationIndexRouteImport.update({
+    id: '/railway/station/',
+    path: '/railway/station/',
+    getParentRoute: () => Signed_inRoute,
+  } as any)
+const Signed_inRailwayStationIdRoute =
+  Signed_inRailwayStationIdRouteImport.update({
+    id: '/railway/station/$id',
+    path: '/railway/station/$id',
+    getParentRoute: () => Signed_inRoute,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof Signed_inIndexRoute
@@ -87,6 +128,12 @@ export interface FileRoutesByFullPath {
   '/shops/': typeof Signed_inShopsIndexRoute
   '/tickets/': typeof Signed_inTicketsIndexRoute
   '/auth/sign-in/': typeof AuthSignInIndexRoute
+  '/railway/group/$id': typeof Signed_inRailwayGroupIdRoute
+  '/railway/railway/$id': typeof Signed_inRailwayRailwayIdRoute
+  '/railway/station/$id': typeof Signed_inRailwayStationIdRoute
+  '/railway/group/': typeof Signed_inRailwayGroupIndexRoute
+  '/railway/railway/': typeof Signed_inRailwayRailwayIndexRoute
+  '/railway/station/': typeof Signed_inRailwayStationIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof Signed_inIndexRoute
@@ -99,6 +146,12 @@ export interface FileRoutesByTo {
   '/shops': typeof Signed_inShopsIndexRoute
   '/tickets': typeof Signed_inTicketsIndexRoute
   '/auth/sign-in': typeof AuthSignInIndexRoute
+  '/railway/group/$id': typeof Signed_inRailwayGroupIdRoute
+  '/railway/railway/$id': typeof Signed_inRailwayRailwayIdRoute
+  '/railway/station/$id': typeof Signed_inRailwayStationIdRoute
+  '/railway/group': typeof Signed_inRailwayGroupIndexRoute
+  '/railway/railway': typeof Signed_inRailwayRailwayIndexRoute
+  '/railway/station': typeof Signed_inRailwayStationIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -113,6 +166,12 @@ export interface FileRoutesById {
   '/_signed_in/shops/': typeof Signed_inShopsIndexRoute
   '/_signed_in/tickets/': typeof Signed_inTicketsIndexRoute
   '/auth/sign-in/': typeof AuthSignInIndexRoute
+  '/_signed_in/railway/group/$id': typeof Signed_inRailwayGroupIdRoute
+  '/_signed_in/railway/railway/$id': typeof Signed_inRailwayRailwayIdRoute
+  '/_signed_in/railway/station/$id': typeof Signed_inRailwayStationIdRoute
+  '/_signed_in/railway/group/': typeof Signed_inRailwayGroupIndexRoute
+  '/_signed_in/railway/railway/': typeof Signed_inRailwayRailwayIndexRoute
+  '/_signed_in/railway/station/': typeof Signed_inRailwayStationIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -127,6 +186,12 @@ export interface FileRouteTypes {
     | '/shops/'
     | '/tickets/'
     | '/auth/sign-in/'
+    | '/railway/group/$id'
+    | '/railway/railway/$id'
+    | '/railway/station/$id'
+    | '/railway/group/'
+    | '/railway/railway/'
+    | '/railway/station/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -139,6 +204,12 @@ export interface FileRouteTypes {
     | '/shops'
     | '/tickets'
     | '/auth/sign-in'
+    | '/railway/group/$id'
+    | '/railway/railway/$id'
+    | '/railway/station/$id'
+    | '/railway/group'
+    | '/railway/railway'
+    | '/railway/station'
   id:
     | '__root__'
     | '/_signed_in'
@@ -152,6 +223,12 @@ export interface FileRouteTypes {
     | '/_signed_in/shops/'
     | '/_signed_in/tickets/'
     | '/auth/sign-in/'
+    | '/_signed_in/railway/group/$id'
+    | '/_signed_in/railway/railway/$id'
+    | '/_signed_in/railway/station/$id'
+    | '/_signed_in/railway/group/'
+    | '/_signed_in/railway/railway/'
+    | '/_signed_in/railway/station/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -239,6 +316,48 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSignInIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_signed_in/railway/group/': {
+      id: '/_signed_in/railway/group/'
+      path: '/railway/group'
+      fullPath: '/railway/group/'
+      preLoaderRoute: typeof Signed_inRailwayGroupIndexRouteImport
+      parentRoute: typeof Signed_inRoute
+    }
+    '/_signed_in/railway/group/$id': {
+      id: '/_signed_in/railway/group/$id'
+      path: '/railway/group/$id'
+      fullPath: '/railway/group/$id'
+      preLoaderRoute: typeof Signed_inRailwayGroupIdRouteImport
+      parentRoute: typeof Signed_inRoute
+    }
+    '/_signed_in/railway/railway/': {
+      id: '/_signed_in/railway/railway/'
+      path: '/railway/railway'
+      fullPath: '/railway/railway/'
+      preLoaderRoute: typeof Signed_inRailwayRailwayIndexRouteImport
+      parentRoute: typeof Signed_inRoute
+    }
+    '/_signed_in/railway/railway/$id': {
+      id: '/_signed_in/railway/railway/$id'
+      path: '/railway/railway/$id'
+      fullPath: '/railway/railway/$id'
+      preLoaderRoute: typeof Signed_inRailwayRailwayIdRouteImport
+      parentRoute: typeof Signed_inRoute
+    }
+    '/_signed_in/railway/station/': {
+      id: '/_signed_in/railway/station/'
+      path: '/railway/station'
+      fullPath: '/railway/station/'
+      preLoaderRoute: typeof Signed_inRailwayStationIndexRouteImport
+      parentRoute: typeof Signed_inRoute
+    }
+    '/_signed_in/railway/station/$id': {
+      id: '/_signed_in/railway/station/$id'
+      path: '/railway/station/$id'
+      fullPath: '/railway/station/$id'
+      preLoaderRoute: typeof Signed_inRailwayStationIdRouteImport
+      parentRoute: typeof Signed_inRoute
+    }
   }
 }
 
@@ -251,6 +370,12 @@ interface Signed_inRouteChildren {
   Signed_inRailwayIndexRoute: typeof Signed_inRailwayIndexRoute
   Signed_inShopsIndexRoute: typeof Signed_inShopsIndexRoute
   Signed_inTicketsIndexRoute: typeof Signed_inTicketsIndexRoute
+  Signed_inRailwayGroupIdRoute: typeof Signed_inRailwayGroupIdRoute
+  Signed_inRailwayRailwayIdRoute: typeof Signed_inRailwayRailwayIdRoute
+  Signed_inRailwayStationIdRoute: typeof Signed_inRailwayStationIdRoute
+  Signed_inRailwayGroupIndexRoute: typeof Signed_inRailwayGroupIndexRoute
+  Signed_inRailwayRailwayIndexRoute: typeof Signed_inRailwayRailwayIndexRoute
+  Signed_inRailwayStationIndexRoute: typeof Signed_inRailwayStationIndexRoute
 }
 
 const Signed_inRouteChildren: Signed_inRouteChildren = {
@@ -262,6 +387,12 @@ const Signed_inRouteChildren: Signed_inRouteChildren = {
   Signed_inRailwayIndexRoute: Signed_inRailwayIndexRoute,
   Signed_inShopsIndexRoute: Signed_inShopsIndexRoute,
   Signed_inTicketsIndexRoute: Signed_inTicketsIndexRoute,
+  Signed_inRailwayGroupIdRoute: Signed_inRailwayGroupIdRoute,
+  Signed_inRailwayRailwayIdRoute: Signed_inRailwayRailwayIdRoute,
+  Signed_inRailwayStationIdRoute: Signed_inRailwayStationIdRoute,
+  Signed_inRailwayGroupIndexRoute: Signed_inRailwayGroupIndexRoute,
+  Signed_inRailwayRailwayIndexRoute: Signed_inRailwayRailwayIndexRoute,
+  Signed_inRailwayStationIndexRoute: Signed_inRailwayStationIndexRoute,
 }
 
 const Signed_inRouteWithChildren = Signed_inRoute._addFileChildren(
