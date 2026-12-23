@@ -158,6 +158,7 @@ function Plugin({
         ["最新のバージョン", project?.latestVersion ?? row?.latest],
         ["ファイル", jar?.file?.name ?? record?.download.fileName],
         ["作者", jar?.authors?.join("、")],
+        ["リポジトリ", row?.origin],
         ["配布元", project ? `${project.source} ${project.slug}` : null],
         ["ライセンス", project?.license],
         [
