@@ -43,10 +43,7 @@ export default defineConfig({
             tokens: {
                 fonts: {
                     sans: {
-                        value: "'GLF Fonem Mixed', 'GenJyuuGothicLP', 'Hiragino Sans', 'Noto Sans JP', system-ui, sans-serif",
-                    },
-                    en: {
-                        value: "'GLF Fonem', 'GenJyuuGothicLP', system-ui, sans-serif",
+                        value: "'Satoshi', 'GenJyuuGothicLP', 'Hiragino Sans', 'Noto Sans JP', system-ui, sans-serif",
                     },
                 },
                 colors: {

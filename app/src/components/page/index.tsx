@@ -18,7 +18,6 @@ const pageStyle = css({
 });
 
 const labelStyle = css({
-    fontFamily: "en",
     fontWeight: "bold",
     letterSpacing: "-0.05em",
     lineHeight: "1.1",
