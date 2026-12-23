@@ -96,6 +96,8 @@ export function Page({
 }: PageProps) {
     return (
         <div className={pageStyle}>
+            {/* label にはサーバー名も入るので、同じプラグインのタブを見分けられる */}
+            <title>{`${title} - ${label} - Kodama`}</title>
             <header className="reveal">
                 {back ? (
                     <Link

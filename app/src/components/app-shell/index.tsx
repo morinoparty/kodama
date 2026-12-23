@@ -196,7 +196,7 @@ export function AppShell({
                                     className={drawerStyle}
                                     aria-label="メニュー"
                                 >
-                                    <Drawer.CloseTrigger />
+                                    <Drawer.CloseTrigger aria-label="メニューを閉じる" />
                                     <nav
                                         aria-label="メイン"
                                         className={drawerNavStyle}
