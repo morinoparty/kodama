@@ -10,9 +10,9 @@ import { tileGridStyle } from "@/components/tile";
 import { ApiError, callApi } from "@/lib/api";
 import {
     formatDateTime,
-    formatMinutes,
     formatNumber,
     formatPoint,
+    plainText,
 } from "@/lib/format";
 import { settle } from "@/lib/loaded";
 import { segment } from "@/lib/segment";
@@ -29,7 +29,6 @@ interface Profile {
     readonly firstPlayed?: string | null;
     readonly lastLogin?: string | null;
     readonly lastPlayed?: string | null;
-    readonly playtimeSeconds: number;
 }
 
 interface Corner {
@@ -437,8 +436,6 @@ function ServerPanel({
                 {(data) =>
                     data ? (
                         <dl className={factsStyle}>
-                            <dt>プレイ時間</dt>
-                            <dd>{formatMinutes(data.playtimeSeconds / 60)}</dd>
                             <dt>初回</dt>
                             <dd>{formatDateTime(data.firstPlayed)}</dd>
                             <dt>最後のログイン</dt>
@@ -508,7 +505,7 @@ function ShopsTable({ rows }: { readonly rows: readonly Shop[] }) {
                 {
                     header: "アイテム",
                     value: ({ item }) =>
-                        [item.meta.displayName.text, item.type.name]
+                        [plainText(item.meta.displayName.text), item.type.name]
                             .filter(Boolean)
                             .join(" / "),
                 },
