@@ -11,16 +11,15 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as Signed_inRouteImport } from './routes/_signed_in'
 import { Route as Signed_inIndexRouteImport } from './routes/_signed_in/index'
+import { Route as Signed_inCommunityIndexRouteImport } from './routes/_signed_in/community/index'
 import { Route as Signed_inPlayersIndexRouteImport } from './routes/_signed_in/players/index'
-import { Route as Signed_inPluginsLobbyRouteImport } from './routes/_signed_in/plugins/lobby'
-import { Route as Signed_inPluginsMainRouteImport } from './routes/_signed_in/plugins/main'
-import { Route as Signed_inPluginsResRouteImport } from './routes/_signed_in/plugins/res'
+import { Route as Signed_inPlayersPlayerRouteImport } from './routes/_signed_in/players/$player'
+import { Route as Signed_inPluginsIndexRouteImport } from './routes/_signed_in/plugins/index'
+import { Route as Signed_inRailwayIndexRouteImport } from './routes/_signed_in/railway/index'
+import { Route as Signed_inShopsIndexRouteImport } from './routes/_signed_in/shops/index'
+import { Route as Signed_inTicketsIndexRouteImport } from './routes/_signed_in/tickets/index'
 import { Route as ApiAuthSplatRouteImport } from './routes/api/auth/$'
 import { Route as AuthSignInIndexRouteImport } from './routes/auth/sign-in/index'
-import { Route as Signed_inRailwayGroupIndexRouteImport } from './routes/_signed_in/railway/group/index'
-import { Route as Signed_inRailwayGroupIdRouteImport } from './routes/_signed_in/railway/group/$id'
-import { Route as Signed_inRailwayRailwayIndexRouteImport } from './routes/_signed_in/railway/railway/index'
-import { Route as Signed_inRailwayStationIndexRouteImport } from './routes/_signed_in/railway/station/index'
 
 const Signed_inRoute = Signed_inRouteImport.update({
   id: '/_signed_in',
@@ -31,24 +30,39 @@ const Signed_inIndexRoute = Signed_inIndexRouteImport.update({
   path: '/',
   getParentRoute: () => Signed_inRoute,
 } as any)
+const Signed_inCommunityIndexRoute = Signed_inCommunityIndexRouteImport.update({
+  id: '/community/',
+  path: '/community/',
+  getParentRoute: () => Signed_inRoute,
+} as any)
 const Signed_inPlayersIndexRoute = Signed_inPlayersIndexRouteImport.update({
   id: '/players/',
   path: '/players/',
   getParentRoute: () => Signed_inRoute,
 } as any)
-const Signed_inPluginsLobbyRoute = Signed_inPluginsLobbyRouteImport.update({
-  id: '/plugins/lobby',
-  path: '/plugins/lobby',
+const Signed_inPlayersPlayerRoute = Signed_inPlayersPlayerRouteImport.update({
+  id: '/players/$player',
+  path: '/players/$player',
   getParentRoute: () => Signed_inRoute,
 } as any)
-const Signed_inPluginsMainRoute = Signed_inPluginsMainRouteImport.update({
-  id: '/plugins/main',
-  path: '/plugins/main',
+const Signed_inPluginsIndexRoute = Signed_inPluginsIndexRouteImport.update({
+  id: '/plugins/',
+  path: '/plugins/',
   getParentRoute: () => Signed_inRoute,
 } as any)
-const Signed_inPluginsResRoute = Signed_inPluginsResRouteImport.update({
-  id: '/plugins/res',
-  path: '/plugins/res',
+const Signed_inRailwayIndexRoute = Signed_inRailwayIndexRouteImport.update({
+  id: '/railway/',
+  path: '/railway/',
+  getParentRoute: () => Signed_inRoute,
+} as any)
+const Signed_inShopsIndexRoute = Signed_inShopsIndexRouteImport.update({
+  id: '/shops/',
+  path: '/shops/',
+  getParentRoute: () => Signed_inRoute,
+} as any)
+const Signed_inTicketsIndexRoute = Signed_inTicketsIndexRouteImport.update({
+  id: '/tickets/',
+  path: '/tickets/',
   getParentRoute: () => Signed_inRoute,
 } as any)
 const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
@@ -61,112 +75,83 @@ const AuthSignInIndexRoute = AuthSignInIndexRouteImport.update({
   path: '/auth/sign-in/',
   getParentRoute: () => rootRouteImport,
 } as any)
-const Signed_inRailwayGroupIndexRoute =
-  Signed_inRailwayGroupIndexRouteImport.update({
-    id: '/railway/group/',
-    path: '/railway/group/',
-    getParentRoute: () => Signed_inRoute,
-  } as any)
-const Signed_inRailwayGroupIdRoute = Signed_inRailwayGroupIdRouteImport.update({
-  id: '/railway/group/$id',
-  path: '/railway/group/$id',
-  getParentRoute: () => Signed_inRoute,
-} as any)
-const Signed_inRailwayRailwayIndexRoute =
-  Signed_inRailwayRailwayIndexRouteImport.update({
-    id: '/railway/railway/',
-    path: '/railway/railway/',
-    getParentRoute: () => Signed_inRoute,
-  } as any)
-const Signed_inRailwayStationIndexRoute =
-  Signed_inRailwayStationIndexRouteImport.update({
-    id: '/railway/station/',
-    path: '/railway/station/',
-    getParentRoute: () => Signed_inRoute,
-  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof Signed_inIndexRoute
-  '/plugins/lobby': typeof Signed_inPluginsLobbyRoute
-  '/plugins/main': typeof Signed_inPluginsMainRoute
-  '/plugins/res': typeof Signed_inPluginsResRoute
+  '/players/$player': typeof Signed_inPlayersPlayerRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/community/': typeof Signed_inCommunityIndexRoute
   '/players/': typeof Signed_inPlayersIndexRoute
+  '/plugins/': typeof Signed_inPluginsIndexRoute
+  '/railway/': typeof Signed_inRailwayIndexRoute
+  '/shops/': typeof Signed_inShopsIndexRoute
+  '/tickets/': typeof Signed_inTicketsIndexRoute
   '/auth/sign-in/': typeof AuthSignInIndexRoute
-  '/railway/group/$id': typeof Signed_inRailwayGroupIdRoute
-  '/railway/group/': typeof Signed_inRailwayGroupIndexRoute
-  '/railway/railway/': typeof Signed_inRailwayRailwayIndexRoute
-  '/railway/station/': typeof Signed_inRailwayStationIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof Signed_inIndexRoute
-  '/plugins/lobby': typeof Signed_inPluginsLobbyRoute
-  '/plugins/main': typeof Signed_inPluginsMainRoute
-  '/plugins/res': typeof Signed_inPluginsResRoute
+  '/players/$player': typeof Signed_inPlayersPlayerRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/community': typeof Signed_inCommunityIndexRoute
   '/players': typeof Signed_inPlayersIndexRoute
+  '/plugins': typeof Signed_inPluginsIndexRoute
+  '/railway': typeof Signed_inRailwayIndexRoute
+  '/shops': typeof Signed_inShopsIndexRoute
+  '/tickets': typeof Signed_inTicketsIndexRoute
   '/auth/sign-in': typeof AuthSignInIndexRoute
-  '/railway/group/$id': typeof Signed_inRailwayGroupIdRoute
-  '/railway/group': typeof Signed_inRailwayGroupIndexRoute
-  '/railway/railway': typeof Signed_inRailwayRailwayIndexRoute
-  '/railway/station': typeof Signed_inRailwayStationIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_signed_in': typeof Signed_inRouteWithChildren
   '/_signed_in/': typeof Signed_inIndexRoute
-  '/_signed_in/plugins/lobby': typeof Signed_inPluginsLobbyRoute
-  '/_signed_in/plugins/main': typeof Signed_inPluginsMainRoute
-  '/_signed_in/plugins/res': typeof Signed_inPluginsResRoute
+  '/_signed_in/players/$player': typeof Signed_inPlayersPlayerRoute
   '/api/auth/$': typeof ApiAuthSplatRoute
+  '/_signed_in/community/': typeof Signed_inCommunityIndexRoute
   '/_signed_in/players/': typeof Signed_inPlayersIndexRoute
+  '/_signed_in/plugins/': typeof Signed_inPluginsIndexRoute
+  '/_signed_in/railway/': typeof Signed_inRailwayIndexRoute
+  '/_signed_in/shops/': typeof Signed_inShopsIndexRoute
+  '/_signed_in/tickets/': typeof Signed_inTicketsIndexRoute
   '/auth/sign-in/': typeof AuthSignInIndexRoute
-  '/_signed_in/railway/group/$id': typeof Signed_inRailwayGroupIdRoute
-  '/_signed_in/railway/group/': typeof Signed_inRailwayGroupIndexRoute
-  '/_signed_in/railway/railway/': typeof Signed_inRailwayRailwayIndexRoute
-  '/_signed_in/railway/station/': typeof Signed_inRailwayStationIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
-    | '/plugins/lobby'
-    | '/plugins/main'
-    | '/plugins/res'
+    | '/players/$player'
     | '/api/auth/$'
+    | '/community/'
     | '/players/'
+    | '/plugins/'
+    | '/railway/'
+    | '/shops/'
+    | '/tickets/'
     | '/auth/sign-in/'
-    | '/railway/group/$id'
-    | '/railway/group/'
-    | '/railway/railway/'
-    | '/railway/station/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
-    | '/plugins/lobby'
-    | '/plugins/main'
-    | '/plugins/res'
+    | '/players/$player'
     | '/api/auth/$'
+    | '/community'
     | '/players'
+    | '/plugins'
+    | '/railway'
+    | '/shops'
+    | '/tickets'
     | '/auth/sign-in'
-    | '/railway/group/$id'
-    | '/railway/group'
-    | '/railway/railway'
-    | '/railway/station'
   id:
     | '__root__'
     | '/_signed_in'
     | '/_signed_in/'
-    | '/_signed_in/plugins/lobby'
-    | '/_signed_in/plugins/main'
-    | '/_signed_in/plugins/res'
+    | '/_signed_in/players/$player'
     | '/api/auth/$'
+    | '/_signed_in/community/'
     | '/_signed_in/players/'
+    | '/_signed_in/plugins/'
+    | '/_signed_in/railway/'
+    | '/_signed_in/shops/'
+    | '/_signed_in/tickets/'
     | '/auth/sign-in/'
-    | '/_signed_in/railway/group/$id'
-    | '/_signed_in/railway/group/'
-    | '/_signed_in/railway/railway/'
-    | '/_signed_in/railway/station/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -191,6 +176,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Signed_inIndexRouteImport
       parentRoute: typeof Signed_inRoute
     }
+    '/_signed_in/community/': {
+      id: '/_signed_in/community/'
+      path: '/community'
+      fullPath: '/community/'
+      preLoaderRoute: typeof Signed_inCommunityIndexRouteImport
+      parentRoute: typeof Signed_inRoute
+    }
     '/_signed_in/players/': {
       id: '/_signed_in/players/'
       path: '/players'
@@ -198,25 +190,39 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof Signed_inPlayersIndexRouteImport
       parentRoute: typeof Signed_inRoute
     }
-    '/_signed_in/plugins/lobby': {
-      id: '/_signed_in/plugins/lobby'
-      path: '/plugins/lobby'
-      fullPath: '/plugins/lobby'
-      preLoaderRoute: typeof Signed_inPluginsLobbyRouteImport
+    '/_signed_in/players/$player': {
+      id: '/_signed_in/players/$player'
+      path: '/players/$player'
+      fullPath: '/players/$player'
+      preLoaderRoute: typeof Signed_inPlayersPlayerRouteImport
       parentRoute: typeof Signed_inRoute
     }
-    '/_signed_in/plugins/main': {
-      id: '/_signed_in/plugins/main'
-      path: '/plugins/main'
-      fullPath: '/plugins/main'
-      preLoaderRoute: typeof Signed_inPluginsMainRouteImport
+    '/_signed_in/plugins/': {
+      id: '/_signed_in/plugins/'
+      path: '/plugins'
+      fullPath: '/plugins/'
+      preLoaderRoute: typeof Signed_inPluginsIndexRouteImport
       parentRoute: typeof Signed_inRoute
     }
-    '/_signed_in/plugins/res': {
-      id: '/_signed_in/plugins/res'
-      path: '/plugins/res'
-      fullPath: '/plugins/res'
-      preLoaderRoute: typeof Signed_inPluginsResRouteImport
+    '/_signed_in/railway/': {
+      id: '/_signed_in/railway/'
+      path: '/railway'
+      fullPath: '/railway/'
+      preLoaderRoute: typeof Signed_inRailwayIndexRouteImport
+      parentRoute: typeof Signed_inRoute
+    }
+    '/_signed_in/shops/': {
+      id: '/_signed_in/shops/'
+      path: '/shops'
+      fullPath: '/shops/'
+      preLoaderRoute: typeof Signed_inShopsIndexRouteImport
+      parentRoute: typeof Signed_inRoute
+    }
+    '/_signed_in/tickets/': {
+      id: '/_signed_in/tickets/'
+      path: '/tickets'
+      fullPath: '/tickets/'
+      preLoaderRoute: typeof Signed_inTicketsIndexRouteImport
       parentRoute: typeof Signed_inRoute
     }
     '/api/auth/$': {
@@ -233,59 +239,29 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthSignInIndexRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/_signed_in/railway/group/': {
-      id: '/_signed_in/railway/group/'
-      path: '/railway/group'
-      fullPath: '/railway/group/'
-      preLoaderRoute: typeof Signed_inRailwayGroupIndexRouteImport
-      parentRoute: typeof Signed_inRoute
-    }
-    '/_signed_in/railway/group/$id': {
-      id: '/_signed_in/railway/group/$id'
-      path: '/railway/group/$id'
-      fullPath: '/railway/group/$id'
-      preLoaderRoute: typeof Signed_inRailwayGroupIdRouteImport
-      parentRoute: typeof Signed_inRoute
-    }
-    '/_signed_in/railway/railway/': {
-      id: '/_signed_in/railway/railway/'
-      path: '/railway/railway'
-      fullPath: '/railway/railway/'
-      preLoaderRoute: typeof Signed_inRailwayRailwayIndexRouteImport
-      parentRoute: typeof Signed_inRoute
-    }
-    '/_signed_in/railway/station/': {
-      id: '/_signed_in/railway/station/'
-      path: '/railway/station'
-      fullPath: '/railway/station/'
-      preLoaderRoute: typeof Signed_inRailwayStationIndexRouteImport
-      parentRoute: typeof Signed_inRoute
-    }
   }
 }
 
 interface Signed_inRouteChildren {
   Signed_inIndexRoute: typeof Signed_inIndexRoute
-  Signed_inPluginsLobbyRoute: typeof Signed_inPluginsLobbyRoute
-  Signed_inPluginsMainRoute: typeof Signed_inPluginsMainRoute
-  Signed_inPluginsResRoute: typeof Signed_inPluginsResRoute
+  Signed_inPlayersPlayerRoute: typeof Signed_inPlayersPlayerRoute
+  Signed_inCommunityIndexRoute: typeof Signed_inCommunityIndexRoute
   Signed_inPlayersIndexRoute: typeof Signed_inPlayersIndexRoute
-  Signed_inRailwayGroupIdRoute: typeof Signed_inRailwayGroupIdRoute
-  Signed_inRailwayGroupIndexRoute: typeof Signed_inRailwayGroupIndexRoute
-  Signed_inRailwayRailwayIndexRoute: typeof Signed_inRailwayRailwayIndexRoute
-  Signed_inRailwayStationIndexRoute: typeof Signed_inRailwayStationIndexRoute
+  Signed_inPluginsIndexRoute: typeof Signed_inPluginsIndexRoute
+  Signed_inRailwayIndexRoute: typeof Signed_inRailwayIndexRoute
+  Signed_inShopsIndexRoute: typeof Signed_inShopsIndexRoute
+  Signed_inTicketsIndexRoute: typeof Signed_inTicketsIndexRoute
 }
 
 const Signed_inRouteChildren: Signed_inRouteChildren = {
   Signed_inIndexRoute: Signed_inIndexRoute,
-  Signed_inPluginsLobbyRoute: Signed_inPluginsLobbyRoute,
-  Signed_inPluginsMainRoute: Signed_inPluginsMainRoute,
-  Signed_inPluginsResRoute: Signed_inPluginsResRoute,
+  Signed_inPlayersPlayerRoute: Signed_inPlayersPlayerRoute,
+  Signed_inCommunityIndexRoute: Signed_inCommunityIndexRoute,
   Signed_inPlayersIndexRoute: Signed_inPlayersIndexRoute,
-  Signed_inRailwayGroupIdRoute: Signed_inRailwayGroupIdRoute,
-  Signed_inRailwayGroupIndexRoute: Signed_inRailwayGroupIndexRoute,
-  Signed_inRailwayRailwayIndexRoute: Signed_inRailwayRailwayIndexRoute,
-  Signed_inRailwayStationIndexRoute: Signed_inRailwayStationIndexRoute,
+  Signed_inPluginsIndexRoute: Signed_inPluginsIndexRoute,
+  Signed_inRailwayIndexRoute: Signed_inRailwayIndexRoute,
+  Signed_inShopsIndexRoute: Signed_inShopsIndexRoute,
+  Signed_inTicketsIndexRoute: Signed_inTicketsIndexRoute,
 }
 
 const Signed_inRouteWithChildren = Signed_inRoute._addFileChildren(

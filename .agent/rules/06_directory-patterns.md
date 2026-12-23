@@ -36,8 +36,10 @@ kodama/
 ### `app/src/lib/`
 
 - `app/src/lib/auth.ts` — Better Auth (MineAuth OIDC) のインスタンス生成
-- `app/src/lib/auth-middleware.ts` — 未ログインをサインインページへ飛ばすリクエストミドルウェア
-- `app/src/lib/server-functions/` — 複数のルートから使うサーバー関数
+- `app/src/lib/staff.ts` — ログイン中のユーザーの取得と、サーバー関数を運営メンバーに絞る `staffMiddleware`
+- `app/src/lib/api.ts` — MineAuth の API をサービスアカウントで叩く `callApi()`
+- `app/src/lib/loaded.ts` — 画面の一部だけが失敗しうる取得を包む `settle()`
+- `app/src/lib/servers.ts` — 管理対象のサーバーの一覧と入力スキーマ
 
 ### `app/src/routes/`
 

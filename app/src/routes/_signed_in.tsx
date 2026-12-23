@@ -1,57 +1,47 @@
-import { createFileRoute, Outlet } from "@tanstack/react-router";
-import { css } from "styled-system/css";
-import { AppHeader } from "../components/app-header";
-import { AppSidebar } from "../components/app-sidebar";
-import { SidebarProvider } from "../components/sidebar-provider";
-import { authMiddleware } from "../lib/auth-middleware";
-import { getSession } from "../lib/server-functions";
+import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { createMiddleware } from "@tanstack/react-start";
+import { AppShell } from "@/components/app-shell";
+import { Page } from "@/components/page";
+import { getAuth } from "@/lib/auth";
+import { getViewer } from "@/lib/staff";
 
-// このレイアウト配下のルートはすべてログイン必須にする。
-// サーバー側のミドルウェアで未ログインを弾き、beforeLoad でセッションを
-// ルートコンテキストに載せて子ルートから参照できるようにする
+// 未ログインのページ表示をサインインへ送る。
+// サーバー関数はここを通らないので、それぞれが staffMiddleware で守る
+const requireSession = createMiddleware({ type: "request" }).server(
+    async ({ next, request }) => {
+        const auth = await getAuth();
+        if (!(await auth.api.getSession({ headers: request.headers }))) {
+            throw redirect({ to: "/auth/sign-in" });
+        }
+        return next();
+    },
+);
+
 export const Route = createFileRoute("/_signed_in")({
-    server: {
-        middleware: [authMiddleware],
+    server: { middleware: [requireSession] },
+    loader: async () => {
+        const viewer = await getViewer();
+        if (!viewer) throw redirect({ to: "/auth/sign-in" });
+        return { viewer };
     },
-    beforeLoad: async () => {
-        const session = await getSession();
-        return { session };
-    },
+    // ロールの確認は子の画面の取得と並んで走る。画面を移るたびには取り直さない
+    staleTime: 5 * 60_000,
     component: SignedInLayout,
 });
 
-// サイドバー + メインの 2 カラム。
-// サイドバーは lg 未満では非表示になり、Drawer として開く
-const layoutStyle = css({
-    display: "flex",
-    minHeight: "100dvh",
-});
-
-// minWidth: 0 がないと、幅の広い表やコードブロックで横スクロールが発生する
-const contentStyle = css({
-    display: "flex",
-    flexDirection: "column",
-    flex: "1",
-    minWidth: "0",
-});
-
-const mainStyle = css({
-    flex: "1",
-    minWidth: "0",
-});
-
 function SignedInLayout() {
+    const { viewer } = Route.useLoaderData();
     return (
-        <SidebarProvider>
-            <div className={layoutStyle}>
-                <AppSidebar />
-                <div className={contentStyle}>
-                    <AppHeader />
-                    <main className={mainStyle}>
-                        <Outlet />
-                    </main>
-                </div>
-            </div>
-        </SidebarProvider>
+        <AppShell viewer={viewer}>
+            {viewer.isStaff ? (
+                <Outlet />
+            ) : (
+                <Page
+                    label="STAFF ONLY"
+                    title="運営メンバー専用です"
+                    description="Kodama を使うには MineAuth の staff ロールが必要です。"
+                />
+            )}
+        </AppShell>
     );
 }

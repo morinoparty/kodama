@@ -1,376 +1,167 @@
-import { Table } from "@morinoparty/chlorophyll-react";
-import {
-    type ColumnFiltersState,
-    type ReactTable,
-    type RowData,
-    type SortingState,
-    type TableFeatures,
-    useTable,
-} from "@tanstack/react-table";
+import { Input, Table } from "@morinoparty/chlorophyll-react";
 import { ArrowDownIcon, ArrowUpIcon, ChevronsUpDownIcon } from "lucide-react";
-import { type ReactNode, useMemo, useState } from "react";
+import { type ReactNode, useState } from "react";
 import { css } from "styled-system/css";
-import { Select } from "../select";
-import {
-    type DataTableColumns,
-    type DataTableFeatures,
-    dataTableFeatures,
-} from "./features";
+import { selectRows } from "./select-rows";
 
-// 表の見た目は Chlorophyll の Table が持っている。ここではその上に
-// TanStack Table の状態管理 (並べ替え・絞り込み) を載せている
+export interface Column<T> {
+    readonly header: string;
+    /** 並べ替えと検索に使う値。無い列は並べ替えできない */
+    readonly value?: (row: T) => string | number | null | undefined;
+    /** 表示。省略すると value をそのまま出す */
+    readonly cell?: (row: T) => ReactNode;
+}
 
-// --- スタイル定義 -------------------------------------------------------
+const wrapStyle = css({
+    display: "flex",
+    flexDirection: "column",
+    gap: "4",
+    minWidth: "0",
+});
 
-// 列が多い一覧なので、セルは折り返さず横スクロールで見せる。
-// 列幅の指定 (`meta.width: "1%"`) もセルが縮まないことを前提にしている
+const barStyle = css({
+    display: "flex",
+    flexWrap: "wrap",
+    alignItems: "center",
+    gap: "3",
+});
+
+const searchStyle = css({ maxWidth: "sm", bg: "white" });
+
+const countStyle = css({
+    ml: "auto",
+    textStyle: "sm",
+    fontWeight: "bold",
+    color: "fg.muted",
+});
+
 const cellStyle = css({ whiteSpace: "nowrap" });
 
-// 見出しを押して並べ替えられることが分かるよう、ラベルをボタンにする。
-// th 全体を押せるようにするとスクリーンリーダーでの読み上げが冗長になる
-const sortButtonStyle = css({
+const sortStyle = css({
     display: "inline-flex",
     alignItems: "center",
     gap: "1.5",
     cursor: "pointer",
-    color: "inherit",
     font: "inherit",
-    letterSpacing: "inherit",
-    borderRadius: "sm",
-    _hover: { color: "fg" },
-    // outline: "none" だと outline-style が none のまま残り、
-    // フォーカスリングが描かれない
+    "& svg": { width: "3.5", height: "3.5" },
     _focusVisible: {
         outlineStyle: "solid",
         outlineWidth: "2px",
         outlineColor: "colorPalette.focus.ring",
         outlineOffset: "2px",
     },
-    "& :where(svg)": {
-        width: "3.5",
-        height: "3.5",
-        flexShrink: "0",
-    },
 });
 
-// 未ソートの列のアイコンは、並べ替えできることだけを控えめに示す
-const sortIconIdleStyle = css({ color: "fg.subtle", opacity: "0.6" });
-
-// 列ごとの見た目の指定。列定義の `meta` に書くと、その列の th に反映される
-declare module "@tanstack/react-table" {
-    interface ColumnMeta<
-        TFeatures extends TableFeatures,
-        TData extends RowData,
-        TValue,
-    > {
-        /**
-         * 列の幅。CSS の値をそのまま渡す。
-         * `"1%"` にすると、その列は中身の幅まで縮む (セルは nowrap のため)
-         */
-        readonly width?: string;
-    }
+export interface DataTableProps<T> {
+    readonly rows: readonly T[];
+    readonly columns: readonly Column<T>[];
+    readonly rowKey: (row: T) => string | number;
+    readonly emptyMessage?: string;
+    /** 検索欄の左に置く絞り込み */
+    readonly filters?: ReactNode;
+    /** 行が少ない表では検索欄を消す */
+    readonly searchable?: boolean;
 }
 
-// --- 絞り込み -----------------------------------------------------------
-
-// 絞り込みバーと表を縦に積む
-const tableSectionStyle = css({
-    display: "flex",
-    flexDirection: "column",
-    gap: "3",
-});
-
-const filterBarStyle = css({
-    display: "flex",
-    alignItems: "center",
-    flexWrap: "wrap",
-    gap: "3",
-});
-
-const filterFieldStyle = css({
-    display: "inline-flex",
-    alignItems: "center",
-    gap: "2",
-});
-
-const filterLabelStyle = css({
-    textStyle: "xs",
-    fontWeight: "semibold",
-    color: "fg.muted",
-    whiteSpace: "nowrap",
-});
-
-const filterCountStyle = css({
-    textStyle: "xs",
-    color: "fg.subtle",
-    ml: "auto",
-});
-
-// 「すべて」と「なし」を表す番兵。Select は文字列しか扱えないため、
-// 絞り込みなしと空値をこの値で表す
-const ALL_VALUE = "__all__";
-const NONE_VALUE = "__none__";
-
-/** セルの値を、Select で扱える文字列に落とす */
-const toFilterValue = (value: unknown): string =>
-    value === null || value === undefined || value === ""
-        ? NONE_VALUE
-        : String(value);
-
-/**
- * 選んだ値と完全一致する行だけを残す。
- * 既定の絞り込みは部分一致なので、Select 用にここで差し替える。
- *
- * `FilterFn<TData>` と書くと TData が unknown に潰れて列定義が渡せなくなるため、
- * 行は「値を引ける何か」として受ける
- */
-const equalsSelected = (
-    row: { getValue: (columnId: string) => unknown },
-    columnId: string,
-    filterValue: unknown,
-): boolean => toFilterValue(row.getValue(columnId)) === filterValue;
-
-export interface DataTableFilter {
-    /** 絞り込む列の id */
-    readonly columnId: string;
-    /** Select の見出し */
-    readonly label: string;
-    /** 値の表示名。省略すると値をそのまま出す */
-    readonly formatValue?: (value: string) => string;
-    /**
-     * 選択肢を見出しでまとめる。値から見出しの名前を返す。
-     * 「すべて」「なし」には掛からず、実際の値だけが対象になる
-     */
-    readonly groupValue?: (value: string) => string;
-    /**
-     * 選択肢の並び順。値の配列を並べ替えて返す。
-     * 省略すると名前順に並ぶ。見出しでまとめるときは、
-     * 同じ見出しの値が隣り合うように並べ替えること
-     */
-    readonly sortValues?: (values: string[]) => string[];
-}
-
-// --- TanStack Table と組み合わせた表 ------------------------------------
-
-export interface DataTableProps<TData extends RowData> {
-    /** 表示する行。loader から受け取った配列をそのまま渡す */
-    readonly data: TData[];
-    /** `createDataTableColumnHelper<TData>()` で組み立てた列定義 */
-    readonly columns: DataTableColumns<TData>;
-    /** 行が 1 件もないときの文言 */
-    readonly emptyMessage?: ReactNode;
-    /** 表の下に添える説明 */
-    readonly caption?: ReactNode;
-    /** 表の上に並べる絞り込みの Select。選択肢はデータから自動で作る */
-    readonly filters?: readonly DataTableFilter[];
-}
-
-/**
- * TanStack Table の状態管理と、Chlorophyll の Table による描画をまとめたコンポーネント。
- * 呼び出し側は列定義とデータだけを与えればよい。
- *
- * 列の並べ替えは既定で有効。無効にしたい列は列定義で `enableSorting: false` を指定する。
- */
-export function DataTable<TData extends RowData>({
-    data,
+/** 検索と並べ替えのできる表 */
+export function DataTable<T>({
+    rows,
     columns,
-    emptyMessage,
-    caption,
+    rowKey,
+    emptyMessage = "データがありません",
     filters,
-}: DataTableProps<TData>) {
-    const [sorting, setSorting] = useState<SortingState>([]);
-    const [columnFilters, setColumnFilters] = useState<ColumnFiltersState>([]);
-
-    const table = useTable({
-        features: dataTableFeatures,
-        data,
-        columns,
-        state: { sorting, columnFilters },
-        onSortingChange: setSorting,
-        onColumnFiltersChange: setColumnFilters,
-        // Select の絞り込みは完全一致で行う。列側で filterFn を指定していれば
-        // そちらが優先される
-        defaultColumn: { filterFn: equalsSelected },
-    });
-
-    const rows = table.getRowModel().rows;
-    const totalCount = table.getCoreRowModel().rows.length;
-    const isFiltered = columnFilters.length > 0;
+    searchable = true,
+}: DataTableProps<T>) {
+    const [query, setQuery] = useState("");
+    const [sort, setSort] = useState<{ index: number; desc: boolean }>();
+    const visible = selectRows(rows, columns, query, sort);
 
     return (
-        <div className={tableSectionStyle}>
-            {filters && filters.length > 0 ? (
-                <div className={filterBarStyle}>
-                    {filters.map((filter) => (
-                        <FilterSelect
-                            key={filter.columnId}
-                            filter={filter}
-                            table={table}
+        <div className={wrapStyle}>
+            {searchable || filters ? (
+                <div className={barStyle}>
+                    {filters}
+                    {searchable ? (
+                        <Input
+                            type="search"
+                            aria-label="表の中を検索"
+                            placeholder="検索"
+                            className={searchStyle}
+                            value={query}
+                            onChange={(event) => setQuery(event.target.value)}
                         />
-                    ))}
-                    <span className={filterCountStyle}>
-                        {isFiltered
-                            ? `${rows.length} / ${totalCount} 件`
-                            : `${totalCount} 件`}
-                    </span>
+                    ) : null}
+                    <span className={countStyle}>{visible.length} 件</span>
                 </div>
             ) : null}
-
             <Table>
                 <Table.Header>
-                    {table.getHeaderGroups().map((headerGroup) => (
-                        <Table.Row key={headerGroup.id}>
-                            {headerGroup.headers.map((header) => {
-                                if (header.isPlaceholder) {
-                                    return <Table.Head key={header.id} />;
-                                }
-
-                                const label = (
-                                    <table.FlexRender header={header} />
-                                );
-                                const sortDirection =
-                                    header.column.getIsSorted();
-
-                                return (
-                                    <Table.Head
-                                        key={header.id}
-                                        aria-sort={ariaSortOf(sortDirection)}
-                                        style={{
-                                            width: header.column.columnDef.meta
-                                                ?.width,
-                                        }}
-                                    >
-                                        {header.column.getCanSort() ? (
-                                            <button
-                                                type="button"
-                                                className={sortButtonStyle}
-                                                onClick={header.column.getToggleSortingHandler()}
-                                            >
-                                                {label}
-                                                <SortIcon
-                                                    direction={sortDirection}
-                                                />
-                                            </button>
-                                        ) : (
-                                            label
-                                        )}
-                                    </Table.Head>
-                                );
-                            })}
-                        </Table.Row>
-                    ))}
+                    <Table.Row>
+                        {columns.map((column, index) => {
+                            const active = sort?.index === index;
+                            const Icon = !active
+                                ? ChevronsUpDownIcon
+                                : sort.desc
+                                  ? ArrowDownIcon
+                                  : ArrowUpIcon;
+                            return (
+                                <Table.Head
+                                    key={column.header}
+                                    aria-sort={
+                                        !active
+                                            ? undefined
+                                            : sort.desc
+                                              ? "descending"
+                                              : "ascending"
+                                    }
+                                >
+                                    {column.value ? (
+                                        <button
+                                            type="button"
+                                            className={sortStyle}
+                                            onClick={() =>
+                                                setSort({
+                                                    index,
+                                                    desc: active && !sort.desc,
+                                                })
+                                            }
+                                        >
+                                            {column.header}
+                                            <Icon aria-hidden="true" />
+                                        </button>
+                                    ) : (
+                                        column.header
+                                    )}
+                                </Table.Head>
+                            );
+                        })}
+                    </Table.Row>
                 </Table.Header>
                 <Table.Body>
-                    {rows.length > 0 ? (
-                        rows.map((row) => (
-                            <Table.Row key={row.id}>
-                                {row.getAllCells().map((cell) => (
+                    {visible.length > 0 ? (
+                        visible.map((row) => (
+                            <Table.Row key={rowKey(row)}>
+                                {columns.map((column) => (
                                     <Table.Cell
-                                        key={cell.id}
+                                        key={column.header}
                                         className={cellStyle}
                                     >
-                                        <table.FlexRender cell={cell} />
+                                        {column.cell
+                                            ? column.cell(row)
+                                            : (column.value?.(row) ?? "—")}
                                     </Table.Cell>
                                 ))}
                             </Table.Row>
                         ))
                     ) : (
-                        <Table.Empty colSpan={table.getAllLeafColumns().length}>
-                            {isFiltered
+                        <Table.Empty colSpan={columns.length}>
+                            {rows.length > 0
                                 ? "条件に合う行がありません"
                                 : emptyMessage}
                         </Table.Empty>
                     )}
                 </Table.Body>
-                {caption ? <Table.Caption>{caption}</Table.Caption> : null}
             </Table>
         </div>
-    );
-}
-
-/**
- * 1 つの列を絞り込む Select。
- *
- * 選択肢は絞り込み前の全行から作るので、他の絞り込みを変えても
- * 選べる値が消えない。
- */
-function FilterSelect<TData extends RowData>({
-    filter,
-    table,
-}: {
-    filter: DataTableFilter;
-    table: ReactTable<DataTableFeatures, TData>;
-}) {
-    const { columnId, label, formatValue, groupValue, sortValues } = filter;
-    const column = table.getColumn(columnId);
-    const coreRows = table.getCoreRowModel().rows;
-
-    const options = useMemo(() => {
-        const values = new Set<string>();
-        for (const row of coreRows) {
-            values.add(toFilterValue(row.getValue(columnId)));
-        }
-
-        // 空値は「なし」としてまとめ、実際の値より前に置く
-        const hasNone = values.delete(NONE_VALUE);
-        const sorted = sortValues
-            ? sortValues([...values])
-            : [...values].sort((a, b) => a.localeCompare(b, "ja"));
-
-        return [
-            { label: "すべて", value: ALL_VALUE },
-            ...(hasNone ? [{ label: "なし", value: NONE_VALUE }] : []),
-            ...sorted.map((value) => ({
-                label: formatValue ? formatValue(value) : value,
-                value,
-                group: groupValue?.(value),
-            })),
-        ];
-    }, [coreRows, columnId, formatValue, groupValue, sortValues]);
-
-    if (!column) {
-        return null;
-    }
-
-    const current =
-        (column.getFilterValue() as string | undefined) ?? ALL_VALUE;
-
-    return (
-        <span className={filterFieldStyle}>
-            <span className={filterLabelStyle} aria-hidden="true">
-                {label}
-            </span>
-            <Select
-                label={`${label}で絞り込む`}
-                value={current}
-                options={options}
-                onValueChange={(value) =>
-                    column.setFilterValue(
-                        value === ALL_VALUE ? undefined : value,
-                    )
-                }
-            />
-        </span>
-    );
-}
-
-// TanStack Table の並び順を、そのまま aria-sort の値に読み替える
-const ariaSortOf = (
-    direction: false | "asc" | "desc",
-): "ascending" | "descending" | "none" => {
-    if (direction === "asc") return "ascending";
-    if (direction === "desc") return "descending";
-    return "none";
-};
-
-function SortIcon({ direction }: { direction: false | "asc" | "desc" }) {
-    if (direction === "asc") {
-        return <ArrowUpIcon aria-hidden="true" />;
-    }
-    if (direction === "desc") {
-        return <ArrowDownIcon aria-hidden="true" />;
-    }
-    return (
-        <ChevronsUpDownIcon aria-hidden="true" className={sortIconIdleStyle} />
     );
 }

@@ -16,7 +16,18 @@ import { flex } from "styled-system/patterns";
   `styled-system/patterns` の `flex()` / `stack()` / `grid()` を使うと簡潔に書けます。
 - `styled-system/` は `panda codegen` の生成物です。手で編集しないでください。
 - グローバル CSS のエントリは `app/src/style/app.css` です。
-  Panda のレイヤー宣言だけを置き、個別のスタイルはここに足さないでください。
+  Panda のレイヤー宣言と `@font-face` など全体に効くものだけを置き、個別のスタイルはここに足さないでください。
+
+## デザイン
+
+見た目は morino.party (Web 2027) に合わせています。
+
+- 薄い緑の地 (`leaf.50`) に濃い緑の文字 (`leaf.600`〜`leaf.800`)。影と灰色の面は使いません。
+- 面は `leaf.100` の大きな角丸 (`cornerShape: "superellipse(1.34)"`)、ボタンとナビはピル型にします。
+- 文字に `leaf.300`〜`leaf.500` は使わないでください (コントラストが足りません)。
+- Chlorophyll のコンポーネントは `mori` パレット経由で色を引くので、`app/panda.config.ts` で
+  その 12 段階と角丸・影を差し替えて揃えています。個別に上書きしないでください。
+- ページは `components/page` の `Page` / `Section`、面は `Panel`、大きなリンクは `Tile` で組みます。
 
 ## デザイントークン
 

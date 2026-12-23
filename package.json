@@ -17,7 +17,8 @@
         "panda:codegen": "pnpm -r panda:codegen",
         "check": "biome check ./ --write",
         "check:ci": "biome ci ./",
-        "typecheck": "pnpm run cf-typegen && pnpm -r typecheck"
+        "typecheck": "pnpm run cf-typegen && pnpm -r typecheck",
+        "test": "pnpm --filter @kodama/app test"
     },
     "devDependencies": {
         "@biomejs/biome": "^2.6.11"

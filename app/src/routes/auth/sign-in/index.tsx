@@ -1,92 +1,76 @@
 import { Button } from "@morinoparty/chlorophyll-react";
 import { createFileRoute } from "@tanstack/react-router";
-import { SproutIcon } from "lucide-react";
+import { createServerFn } from "@tanstack/react-start";
 import { css } from "styled-system/css";
-import { handleLogin } from "./-functions/handle-login";
+import heroSky from "@/assets/hero-sky.webp";
+import logoMark from "@/assets/logo-mark.svg";
+import { getAuth } from "@/lib/auth";
 
 export const Route = createFileRoute("/auth/sign-in/")({
     component: SignInPage,
 });
 
-// サイドバーの外側にある独立したページなので、単体で成立するよう画面中央に置く
-const pageStyle = css({
-    display: "flex",
-    alignItems: "center",
-    justifyContent: "center",
-    minHeight: "100dvh",
-    px: "4",
-    py: "12",
+// better-auth 1.7 の genericOAuth は通常のソーシャルプロバイダーと同じ口で扱う
+const startSignIn = createServerFn({ method: "POST" }).handler(async () => {
+    const auth = await getAuth();
+    const { url } = await auth.api.signInSocial({
+        body: { provider: "MineAuth", callbackURL: "/" },
+    });
+    return url;
 });
 
-const cardStyle = css({
+// 別オリジンの認可画面へ移るので、SPA の遷移ではなく location を使う
+const signIn = async () => {
+    const url = await startSignIn();
+    if (url) window.location.href = url;
+};
+
+const pageStyle = css({
+    position: "relative",
     display: "flex",
     flexDirection: "column",
-    alignItems: "flex-start",
-    gap: "4",
+    justifyContent: "flex-end",
+    gap: "6",
+    minHeight: "100dvh",
+    px: { base: "6", md: "72px" },
+    py: { base: "12", md: "72px" },
+    color: "leaf.600",
+    overflow: "hidden",
+});
+
+const skyStyle = css({
+    position: "absolute",
+    inset: "0",
+    zIndex: "-1",
     width: "full",
-    maxWidth: "md",
-    px: { base: "6", sm: "8" },
-    py: { base: "8", sm: "10" },
-    borderRadius: "2xl",
-    bg: "bg.panel",
-    borderWidth: "1px",
-    borderStyle: "solid",
-    borderColor: "border.subtle",
-    boxShadow: "lg",
+    height: "80%",
+    objectFit: "cover",
+    maskImage: "linear-gradient(to bottom, #000 40%, transparent)",
 });
 
-const markStyle = css({
-    display: "inline-flex",
-    alignItems: "center",
-    justifyContent: "center",
-    width: "12",
-    height: "12",
-    borderRadius: "xl",
-    bg: "colorPalette.solid",
-    color: "colorPalette.contrast",
-});
-
-const kickerStyle = css({
-    textStyle: "xs",
-    fontWeight: "semibold",
-    color: "fg.subtle",
-});
+const logoStyle = css({ width: "16", height: "16" });
 
 const titleStyle = css({
-    textStyle: "2xl",
+    fontFamily: "en",
+    fontSize: { base: "7xl", md: "9xl" },
     fontWeight: "bold",
-    color: "fg",
+    lineHeight: "1",
 });
 
-const leadStyle = css({
-    textStyle: "sm",
-    color: "fg.muted",
-});
+const leadStyle = css({ fontSize: "lg", fontWeight: "bold" });
 
-const buttonStyle = css({ width: "full", mt: "2" });
+const buttonStyle = css({ alignSelf: "flex-start", px: "10" });
 
 function SignInPage() {
     return (
         <main className={pageStyle}>
-            <section className={cardStyle}>
-                <span className={markStyle} aria-hidden="true">
-                    <SproutIcon size={24} />
-                </span>
-                <p className={kickerStyle}>もりのパーティ 運営ツール</p>
-                <h1 className={titleStyle}>Kodama にログイン</h1>
-                <p className={leadStyle}>
-                    サーバー管理機能を利用するには、MineAuth
-                    アカウントでのログインが必要です。
-                </p>
-                <Button
-                    type="button"
-                    intent="primary"
-                    onClick={handleLogin}
-                    className={buttonStyle}
-                >
-                    MineAuth でログイン
-                </Button>
-            </section>
+            <img src={heroSky} alt="" className={skyStyle} />
+            <img src={logoMark} alt="" className={logoStyle} />
+            <h1 className={titleStyle}>Kodama</h1>
+            <p className={leadStyle}>もりのパーティのサーバー管理ツール</p>
+            <Button size="xl" className={buttonStyle} onClick={signIn}>
+                MineAuth でログイン
+            </Button>
         </main>
     );
 }

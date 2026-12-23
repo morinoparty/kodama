@@ -46,6 +46,7 @@ pnpm run dev:storybook  # Storybook
 | `pnpm run dev:storybook` | Storybook を起動する |
 | `pnpm run check` | Biome の lint / format / import 整列を自動修正付きで実行する |
 | `pnpm run check:ci` | Biome のチェックのみ (CI と同じ) |
+| `pnpm test` | 単体テスト (`node --test`) |
 | `pnpm run typecheck` | 全パッケージの TypeScript 型チェック |
 | `pnpm run build` | Storybook をビルドしてから、それを同梱したアプリの本番ビルド |
 | `pnpm run build:storybook` | Storybook のビルド |
@@ -59,8 +60,12 @@ pnpm run dev:storybook  # Storybook
 DB を持たない構成で、セッションと MineAuth のトークンは暗号化クッキーに保存されます。
 
 - リダイレクト URI: `<origin>/api/auth/callback/MineAuth`
-- `CLIENT_ID` / `MAIN_SERVER_URL` / `SERVER_URL` / `SERVERS` / `MC_API_URL` は `app/cloudflare.config.ts` の `env` に定義
+- `CLIENT_ID` / `MAIN_SERVER_URL` / `SERVER_URL` / `MC_API_URL` は `app/cloudflare.config.ts` の `env` に定義
 - `AUTH_SECRET` / `MINEAUTH_SERVICE_TOKEN` / `MC_API_ASSIGN_TOKEN` は Worker secret。本番は GitHub secrets から `cf deploy --secrets-file` で渡し、ローカルは `app/.env` から読む
+
+画面のデータはすべてサービスアカウント (`MINEAUTH_SERVICE_TOKEN`) で読み書きします。
+使えるのは MineAuth の `staff` ロールを持つ人だけで、サーバー関数ごとに確認しています。
+書き込みは、誰が何をしたかを Worker のログに `event: "staff-write"` として残します。
 
 ローカル開発用の環境変数と secret は `app/.env.example` を参照してください。
 
@@ -71,7 +76,7 @@ DB を持たない構成で、セッションと MineAuth のトークンは暗�
 - Language: TypeScript
 - Package Manager: pnpm (workspace)
 - CSS: Panda CSS + Chlorophyll (`@morinoparty/chlorophyll-react`)
-- UI: Chlorophyll / Ark UI / lucide-react
+- UI: Chlorophyll / lucide-react
 - UI カタログ: Storybook
 - Authentication: Better Auth + MineAuth (OIDC)
 - Linter & Formatter: Biome

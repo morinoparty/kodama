@@ -11,8 +11,11 @@ pnpm workspace の 2 パッケージ構成です。
 ## 主な機能
 
 - MineAuth (OIDC) によるログインと、ロールに基づいた運営機能へのアクセス制御
-- 各サーバーに導入されているプラグインの一覧表示と更新
-- 鉄道（路線・駅・運行状況）の情報の参照と編集
+- 各サーバー (main / res / lobby) のプラグインの一覧、更新、追加、診断 (MPM)
+- プレイヤーの活動、所持金、土地、ショップ、投票の参照と、mc-api への登録
+- 問い合わせチケットの確認と返信
+- 鉄道（グループ・路線・駅）の参照と編集、経路検索
+- ショップ、投票サイト、スタンプの一覧
 - そのほか、もりのパーティのサーバー運営に必要な管理機能
 
 ## 主な技術スタック
@@ -22,7 +25,7 @@ pnpm workspace の 2 パッケージ構成です。
 - **Language**: TypeScript
 - **Package Manager**: pnpm (workspace)
 - **CSS**: Panda CSS + Chlorophyll (`@morinoparty/chlorophyll-react`)
-- **UI**: Chlorophyll のコンポーネント / Ark UI (`@ark-ui/react`) / アイコンは `lucide-react`
+- **UI**: Chlorophyll のコンポーネント / アイコンは `lucide-react`
 - **UI カタログ**: Storybook (`@storybook/react-vite`)
 - **Authentication**: Better Auth + MineAuth の OIDC (genericOAuth プラグイン)
 - **Linter & Formatter**: Biome
