@@ -84,7 +84,7 @@ const serverTitleStyle = css({
     color: "leaf.600",
 });
 
-const countStyle = css({ fontFamily: "en", fontSize: "5xl", lineHeight: "1" });
+const countStyle = css({ fontSize: "5xl", lineHeight: "1" });
 
 function HomePage() {
     const servers = Route.useLoaderData();

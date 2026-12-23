@@ -41,7 +41,6 @@ const logoStyle = css({
     alignItems: "center",
     gap: "2",
     justifySelf: "start",
-    fontFamily: "en",
     fontSize: "xl",
     fontWeight: "bold",
     letterSpacing: "-0.05em",
