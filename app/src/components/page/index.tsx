@@ -170,11 +170,13 @@ export function Section({
 const pillsStyle = css({ display: "flex", flexWrap: "wrap", gap: "2" });
 
 const pillStyle = css({
+    minWidth: "24",
     px: "5",
     py: "2",
     borderRadius: "full",
     bg: "leaf.100",
     color: "leaf.700",
+    textAlign: "center",
     textStyle: "sm",
     fontWeight: "bold",
     transition: "background-color 0.3s",
