@@ -15,3 +15,8 @@ minimumReleaseAgeExclude:
   - miniflare@5.20261019.1-beta
   - wrangler@4.151.3
   - cf@1.0.0-beta.20
+
+overrides:
+  # miniflare と @cloudflare/vite-plugin が脆弱性のある ws を固定で参照するため、修正版に差し替える
+  # 固定が 8.23.4 以上になったら消す
+  "ws@>=8.0.0 <8.23.4": ^8.23.4
